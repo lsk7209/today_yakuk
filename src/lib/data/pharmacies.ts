@@ -4,12 +4,9 @@ import { getTursoClient, parseJson } from "@/lib/turso";
 import { cacheDbRead } from "@/lib/db-read-cache";
 import { Pharmacy } from "@/types/pharmacy";
 import { distanceKm } from "@/lib/geo-distance";
+import { readSupplementSitemapEntries, type SupplementSitemapEntry } from "@/lib/supplement-sitemap";
 import { PHARMACY_INDEXABLE_WHERE } from "@/lib/pharmacy-indexability";
-import {
-  MEDICINE_INDEXABLE_WHERE,
-  isIndexableSupplement,
-  SUPPLEMENT_INDEXABLE_WHERE,
-} from "@/lib/wiki-indexability";
+import { MEDICINE_INDEXABLE_WHERE } from "@/lib/wiki-indexability";
 
 export const PROVINCE_MAP: Record<string, string> = {
   서울: "서울특별시",
@@ -459,43 +456,22 @@ async function getIngredientBySlugUncached(slug: string): Promise<Ingredient | n
   }
 }
 
-export async function getSupplementCount(): Promise<number> {
-  return cacheDbRead(["supplement", "count-verified-v1"], () => getSupplementCountUncached());
-}
-
-async function getSupplementCountUncached(): Promise<number> {
-  try {
-    const db = getTursoClient();
-    const result = await db.execute(`SELECT COUNT(*) as cnt FROM supplements ${SUPPLEMENT_INDEXABLE_WHERE}`);
-    return Number(result.rows[0]?.cnt ?? 0);
-  } catch (e) {
-    console.error("supplement count fetch exception", e);
-    return 0;
-  }
-}
-
-export async function getSupplementSitemapChunk(offset: number, limit: number): Promise<{ id: string; name: string; created_at: string | null }[]> {
-  return cacheDbRead(["supplement", "sitemap-verified-v1", String(offset), String(limit)], () =>
-    getSupplementSitemapChunkUncached(offset, limit),
+function getVerifiedSupplementSitemapEntries(): Promise<SupplementSitemapEntry[]> {
+  return cacheDbRead(["supplement", "validated-sitemap-projection-v2"], () =>
+    readSupplementSitemapEntries(getTursoClient()),
   );
 }
 
-async function getSupplementSitemapChunkUncached(offset: number, limit: number): Promise<{ id: string; name: string; created_at: string | null }[]> {
-  try {
-    const db = getTursoClient();
-    const result = await db.execute({
-      sql: `SELECT id, name, created_at, nutrition_facts, tags FROM supplements ${SUPPLEMENT_INDEXABLE_WHERE} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-      args: [limit, offset],
-    });
-    return result.rows.filter((r: Record<string, unknown>) => isIndexableSupplement({name: String(r.name), nutrition_facts: parseJson(r.nutrition_facts, null), tags: parseJson(r.tags, null)})).map((r: Record<string, unknown>) => ({
-      id: r.id as string,
-      name: r.name as string,
-      created_at: r.created_at as string | null,
-    }));
-  } catch (e) {
-    console.error("supplement sitemap chunk fetch exception", e);
-    return [];
+export async function getSupplementCount(): Promise<number> {
+  return (await getVerifiedSupplementSitemapEntries()).length;
+}
+
+export async function getSupplementSitemapChunk(offset: number, limit: number): Promise<SupplementSitemapEntry[]> {
+  if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1) {
+    throw new RangeError("Invalid supplement sitemap pagination");
   }
+  const entries = await getVerifiedSupplementSitemapEntries();
+  return entries.slice(offset, offset + limit);
 }
 
 export async function getMedicineCount(): Promise<number> {

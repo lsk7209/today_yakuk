@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Phone, MapPin, Clock } from "lucide-react";
 import { Pharmacy } from "@/types/pharmacy";
-import { formatHourRange, formatHHMM, getBadgeClass, getOperatingStatusAt, getSeoulDayKey } from "@/lib/hours";
+import { formatHourRange, formatHHMM, getBadgeClass, getOperatingStatusAt, getSeoulDayKey, DAY_KEYS } from "@/lib/hours";
 import { hasValidPhone } from "@/lib/pharmacy-indexability";
 import { useEvaluationTime } from "./use-evaluation-time";
 
@@ -26,7 +26,10 @@ export function PharmacyCard({
   const instant = time === null ? null : new Date(time);
   const status = instant ? getOperatingStatusAt(pharmacy.operating_hours, instant) : null;
   const callablePhone = hasValidPhone(pharmacy.tel) ? pharmacy.tel : null;
-  const todaySlot = instant ? pharmacy.operating_hours?.[getSeoulDayKey(instant)] : undefined;
+  const dayIndex = instant ? DAY_KEYS.indexOf(getSeoulDayKey(instant)) : -1;
+  const activeSlot = dayIndex < 0 ? undefined : pharmacy.operating_hours?.[
+    DAY_KEYS[status?.continuesFromPreviousDay ? (dayIndex + 6) % 7 : dayIndex]
+  ];
 
   return (
     <article
@@ -61,7 +64,7 @@ export function PharmacyCard({
         <div className="flex flex-wrap gap-2 text-xs text-[var(--muted)]">
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1">
             <Clock className="h-3 w-3" />
-            {instant ? `오늘 ${formatHourRange(todaySlot)}` : "시간 확인 중"}
+            {instant ? `${status?.continuesFromPreviousDay ? "전날 시작한 영업" : "오늘"} ${formatHourRange(activeSlot)}` : "시간 확인 중"}
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-emerald-700 font-semibold">
             지역: {pharmacy.city ?? pharmacy.province ?? "정보 없음"}

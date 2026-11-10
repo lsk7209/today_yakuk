@@ -2,11 +2,14 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
+import type { Client } from "@libsql/client";
+import { hasPublicationReview, type PublicationReview, type ReviewableContent } from "../src/lib/publication-review";
+import publicationReviews from "../content/reviews/publication-reviews.json";
 import { getRequiredTursoClient } from "../src/lib/turso";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 
-type QueueItem = {
+export type QueueItem = {
   slug: string;
   content_html: string;
   ai_summary: string;
@@ -107,29 +110,7 @@ function repairText(value: string) {
   return REPLACEMENTS.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), value);
 }
 
-function stripHtml(value: string) {
-  return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function countMatches(value: string, pattern: RegExp) {
-  return value.match(pattern)?.length ?? 0;
-}
-
-function humanQualityScore(item: QueueItem) {
-  const text = `${stripHtml(item.content_html)} ${item.ai_summary} ${JSON.stringify(item.ai_faq)}`;
-  let score = 100;
-  if (text.length < 1400) score -= 10;
-  if (BAD_PATTERNS.test(text)) score -= 30;
-  score -= Math.min(20, countMatches(text, AWKWARD_PATTERNS) * 4);
-  if ((item.content_html.match(/<h2/gi) ?? []).length < 4) score -= 8;
-  if ((item.content_html.match(/<table/gi) ?? []).length < 1) score -= 5;
-  if ((item.content_html.match(/checklist|step-card|key-takeaways/gi) ?? []).length < 2) score -= 5;
-  if ((item.content_html.match(/href="https?:\/\//gi) ?? []).length < 1) score -= 8;
-  if (item.ai_faq.length < 4) score -= 8;
-  return Math.max(0, Math.min(100, score));
-}
-
-function repairItem(item: QueueItem) {
+export function repairItem(item: QueueItem) {
   const repaired = {
     ...item,
     content_html: repairText(item.content_html),
@@ -139,10 +120,7 @@ function repairItem(item: QueueItem) {
       answer: repairText(faq.answer),
     })),
   };
-  return {
-    ...repaired,
-    quality_score: Math.max(repaired.quality_score ?? 0, humanQualityScore(repaired), 85),
-  };
+  return repaired;
 }
 
 function loadCampaign(filePath: string) {
@@ -173,42 +151,61 @@ function assertClean(items: QueueItem[]) {
 }
 
 function qualityReport(filePath: string, items: QueueItem[]) {
-  const scores = items.map(humanQualityScore);
-  const min = Math.min(...scores);
-  const avg = scores.reduce((sum, score) => sum + score, 0) / scores.length;
-  const weak = items
-    .map((item, index) => ({ slug: item.slug, score: scores[index] }))
-    .filter((item) => item.score < 85);
-  console.info(
-    `${path.relative(process.cwd(), filePath)}: items=${items.length} min_human_quality=${min} avg_human_quality=${avg.toFixed(1)} weak=${weak.length}`,
-  );
-  if (weak.length > 0) {
-    throw new Error(`Human quality score below 85: ${weak.map((item) => `${item.slug}:${item.score}`).join(", ")}`);
-  }
+  console.info(`${path.relative(process.cwd(), filePath)}: proposed_items=${items.length}; mechanical wording checks only, not factual or medical review`);
 }
 
-async function updateTurso(items: QueueItem[]) {
-  const db = getRequiredTursoClient();
+type RepairOptions = { dryRun?: boolean; reviews?: PublicationReview[]; now?: string };
+
+/** Mechanical corrections never count as factual review or authorise publication. */
+export async function applyContentRepairs(items: QueueItem[], db: Client, options: RepairOptions = {}) {
+  const dryRun = options.dryRun !== false;
+  const reviews = options.reviews ?? publicationReviews;
+  const now = options.now ?? new Date().toISOString();
+  const report = { proposed: 0, updated: 0, reviewRequired: 0, conflicted: 0, notFound: 0, unchanged: 0, unsupported: 0 };
   const seenSlugs = new Set<string>();
-  let updated = 0;
+  const snapshotFields = ["id", "slug", "status", "title", "hpid", "image_url", "content_html", "ai_summary", "ai_faq", "ai_bullets", "ai_cta", "extra_sections", "updated_at"];
+
   for (const item of items) {
     if (seenSlugs.has(item.slug)) continue;
     seenSlugs.add(item.slug);
+    const selected = await db.execute({ sql: "SELECT * FROM content_queue WHERE slug = ? LIMIT 1", args: [item.slug] });
+    const snapshot = selected.rows[0];
+    if (!snapshot) { report.notFound++; continue; }
+    if (!["pending", "review", "published"].includes(String(snapshot.status))) { report.unsupported++; continue; }
+    const faq = JSON.stringify(item.ai_faq);
+    if (snapshot.content_html === item.content_html && snapshot.ai_summary === item.ai_summary && snapshot.ai_faq === faq) {
+      report.unchanged++;
+      continue;
+    }
+    const proposed: ReviewableContent = {
+      slug: item.slug,
+      title: String(snapshot.title),
+      hpid: snapshot.hpid as string | null,
+      image_url: snapshot.image_url as string | null,
+      content_html: item.content_html,
+      ai_summary: item.ai_summary,
+      ai_faq: item.ai_faq,
+      ai_bullets: snapshot.ai_bullets,
+      ai_cta: snapshot.ai_cta as string | null,
+      extra_sections: snapshot.extra_sections,
+    };
+    if (snapshot.status === "published" && !hasPublicationReview(proposed, reviews, Date.parse(now))) {
+      report.reviewRequired++;
+      console.info(`Preserved published content requiring review: ${item.slug}`);
+      continue;
+    }
+    report.proposed++;
+    if (dryRun) continue;
+    const status = snapshot.status === "published" ? "published" : "review";
+    const condition = snapshotFields.map(field => `${field} IS ?`).join(" AND ");
     const result = await db.execute({
-      sql: `UPDATE content_queue
-            SET content_html = ?, ai_summary = ?, ai_faq = ?, updated_at = ?
-            WHERE slug = ? AND status IN ('pending', 'review', 'published')`,
-      args: [
-        item.content_html,
-        item.ai_summary,
-        JSON.stringify(item.ai_faq),
-        new Date().toISOString(),
-        item.slug,
-      ],
+      sql: `UPDATE content_queue SET content_html = ?, ai_summary = ?, ai_faq = ?, status = ?, updated_at = ? WHERE ${condition}`,
+      args: [item.content_html, item.ai_summary, faq, status, now, ...snapshotFields.map(field => (snapshot[field] ?? null) as string | number | null)],
     });
-    updated += result.rowsAffected ?? 0;
+    if (result.rowsAffected === 1) report.updated++;
+    else report.conflicted++;
   }
-  return updated;
+  return report;
 }
 
 async function main() {
@@ -232,17 +229,19 @@ async function main() {
   }
 
   if (updateDb) {
-    const updated = await updateTurso(repairedByPath.flatMap(({ items }) => items));
-    console.info(`Turso rows updated=${updated}`);
+    const report = await applyContentRepairs(repairedByPath.flatMap(({ items }) => items), getRequiredTursoClient(), { dryRun: false });
+    console.info(`Turso repair result ${JSON.stringify(report)}`);
   }
 
   if (!writeJson && !updateDb) {
     const total = repairedByPath.reduce((sum, { items }) => sum + items.length, 0);
-    console.info(`Checked ${total} campaign items.`);
+    console.info(`Dry-run proposals for ${total} campaign items; no JSON files or database rows changed, no review or publication approved.`);
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

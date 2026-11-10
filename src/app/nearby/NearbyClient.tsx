@@ -34,6 +34,8 @@ export default function NearbyPage() {
   const requestSeqRef = useRef(0);
 
   async function fetchNearby(targetRadiusKm = radiusKm) {
+    const requestId = ++requestSeqRef.current;
+    setItems([]);
     setHasRequestedLocation(true);
     trackAnalyticsEvent("pharmacy_search_submitted", {
       search_mode: "gps",
@@ -47,7 +49,6 @@ export default function NearbyPage() {
       return;
     }
 
-    const requestId = ++requestSeqRef.current;
     setStatus("loading");
     setMessage("현재 위치를 확인하고 있습니다...");
     navigator.geolocation.getCurrentPosition(

@@ -62,6 +62,8 @@ export default function Home() {
   const requestSeqRef = useRef(0);
 
   async function fetchNearby() {
+    const requestId = ++requestSeqRef.current;
+    setItems([]);
     trackAnalyticsEvent("pharmacy_search_submitted", {
       search_mode: "gps",
       source_surface: "home",
@@ -73,7 +75,6 @@ export default function Home() {
       return;
     }
 
-    const requestId = ++requestSeqRef.current;
     setStatus("loading");
     setMessage("현재 위치를 확인하고 있습니다...");
     navigator.geolocation.getCurrentPosition(
@@ -124,11 +125,12 @@ export default function Home() {
   }
 
   async function searchByKeyword(term: string) {
+    const requestId = ++requestSeqRef.current;
+    setItems([]);
     trackAnalyticsEvent("pharmacy_search_submitted", {
       search_mode: "keyword",
       source_surface: "home",
     });
-    const requestId = ++requestSeqRef.current;
     setStatus("loading");
     setMessage("검색어로 약국을 찾고 있습니다...");
     try {
@@ -180,6 +182,9 @@ export default function Home() {
       void searchByKeyword(term);
       return;
     }
+    // Invalid input supersedes any pending keyword or location request.
+    requestSeqRef.current += 1;
+    setItems([]);
     // Keyword search must never silently request device location.
     setStatus("error");
     setMessage("검색어는 2글자 이상 입력해주세요.");

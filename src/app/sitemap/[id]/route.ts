@@ -19,12 +19,12 @@ export async function GET(
   }
 
   if (id !== "static") {
-    const availableIds = await cacheDbRead(["sitemap-ids-quality-v1"], getSitemapIds);
+    const availableIds = await cacheDbRead(["sitemap-ids-quality-v2"], getSitemapIds);
     if (!availableIds.includes(id)) return new Response("Not found", { status: 404 });
   }
 
   const entries = await cacheDbRead(
-    ["sitemap-entries-quality-v1", id],
+    ["sitemap-entries-quality-v2", id],
     () => getSitemapEntries(id),
   );
   if (id !== "static" && entries.length === 0) {

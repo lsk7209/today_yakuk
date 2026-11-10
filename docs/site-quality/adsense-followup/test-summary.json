@@ -1,0 +1,82 @@
+{
+  "e2e": {
+    "startTime": "2026-11-10T01:40:54.630Z",
+    "duration": 39746.93,
+    "expected": 46,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "guides": [
+    {
+      "slug": "night-pharmacy-3steps",
+      "width": 360,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "magnesium-deficiency-guide",
+      "width": 360,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "night-pharmacy-3steps",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "magnesium-deficiency-guide",
+      "width": 390,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "night-pharmacy-3steps",
+      "width": 768,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "magnesium-deficiency-guide",
+      "width": 768,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "night-pharmacy-3steps",
+      "width": 1366,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    },
+    {
+      "slug": "magnesium-deficiency-guide",
+      "width": 1366,
+      "status": 200,
+      "overflow": 0,
+      "ads": 0,
+      "faqMatchesVisible": true
+    }
+  ],
+  "unit": "passed",
+  "lint": "passed",
+  "appTypes": "passed",
+  "syncTypes": "passed",
+  "build": "passed",
+  "scope": "local Chromium and SQLite; production DB/account access not available"
+}

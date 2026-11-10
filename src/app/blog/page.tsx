@@ -117,8 +117,8 @@ const STATIC_POSTS = [
   },
   {
     slug: "magnesium-deficiency-guide",
-    title: "마그네슘 부족 신호 6가지와 영양제 선택법",
-    summary: "산화 vs 글리시네이트 형태별 흡수율 비교와 올바른 복용법",
+    title: "마그네슘 제품 상담 전 확인할 것",
+    summary: "성분표·섭취 기준·복용기록을 준비해 약사에게 확인할 질문",
     tag: "영양제",
   },
 ];
