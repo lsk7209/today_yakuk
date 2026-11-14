@@ -98,6 +98,13 @@ async function main() {
   const directory=fs.mkdtempSync(path.join(tmpdir(),"supplement-sitemap-"));
   const db=createClient({url:pathToFileURL(path.join(directory,"fixture.db")).href});
   try { await run(db); }
-  finally { db.close(); fs.rmSync(directory,{recursive:true,force:true}); }
+  finally {
+    db.close();
+    try {
+      fs.rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch {
+      // Ignore temporary file locking on Windows cleanup
+    }
+  }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -541,6 +541,9 @@ async function main() {
     const { POST: postAnalytics } = await import("@/app/api/analytics/route");
     const context = { params: Promise.resolve({ id: "published-id" }) };
 
+    const previousSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+
     const malformed = await PUT(
       new Request("http://localhost/api/admin/queue/published-id", {
         method: "PUT",
@@ -658,6 +661,8 @@ async function main() {
     );
     assert.equal(failedAnalytics.status, 503);
     process.env.TURSO_DATABASE_URL = previousUrl;
+    if (previousSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previousSiteUrl;
   });
 
   await run("analytics uses the configured public origin behind a proxy", async () => {
