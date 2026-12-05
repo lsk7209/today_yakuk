@@ -16,6 +16,7 @@ type NearbyPharmacy = PharmacyCardProps["pharmacy"] & { distanceKm?: number };
 type NearbyResponse = {
   items: NearbyPharmacy[];
   total: number;
+  coverageLimited?: boolean;
 };
 
 
@@ -25,6 +26,7 @@ export default function NearbyPage() {
   const [items, setItems] = useState<NearbyPharmacy[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const [coverageLimited, setCoverageLimited] = useState(false);
   const [geoAvailable, setGeoAvailable] = useState(true);
   const [hasRequestedLocation, setHasRequestedLocation] = useState(false);
   const [radiusKm, setRadiusKm] = useState(3);
@@ -36,6 +38,7 @@ export default function NearbyPage() {
   async function fetchNearby(targetRadiusKm = radiusKm) {
     const requestId = ++requestSeqRef.current;
     setItems([]);
+    setCoverageLimited(false);
     setHasRequestedLocation(true);
     trackAnalyticsEvent("pharmacy_search_submitted", {
       search_mode: "gps",
@@ -63,14 +66,19 @@ export default function NearbyPage() {
           });
           const res = await fetch(`/api/nearby?${qs.toString()}`);
           if (requestId !== requestSeqRef.current) return;
+          if (res.status === 503) {
+            setStatus("error");
+            setMessage("약국 검색 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+            return;
+          }
           if (!res.ok) throw new Error("위치 기반 약국 정보를 불러오지 못했습니다.");
           const data: NearbyResponse = await res.json();
           if (requestId !== requestSeqRef.current) return;
-          setItems(data.items ?? []);
+          if (!Array.isArray(data.items)) throw new Error("Invalid nearby response");
+          setItems(data.items);
+          setCoverageLimited(data.coverageLimited === true);
           setStatus("success");
-          setMessage(
-            data.items.length ? null : `반경 ${targetRadiusKm}km 내 영업 약국이 없습니다.`,
-          );
+          setMessage(null);
           trackAnalyticsEvent("pharmacy_results_loaded", {
             search_mode: "gps",
             source_surface: "nearby",
@@ -230,9 +238,19 @@ export default function NearbyPage() {
         </p>
       ) : null}
 
+      {status === "success" && coverageLimited && items.length > 0 ? (
+        <p role="status" className="city-panel border-l-4 border-[var(--coral)] bg-[var(--fog)] px-4 py-3 text-sm font-bold">
+          반경 {radiusKm}km 내 검색 범위의 일부만 확인했습니다. 지역별 목록도 참고해 주세요.
+        </p>
+      ) : null}
+
       {status === "success" && items.length === 0 ? (
         <div className="city-panel space-y-3 border-2 border-[var(--ink)] bg-white p-6">
-          <p className="text-sm text-[var(--muted)]">반경 {radiusKm}km 내 영업 약국이 없습니다.</p>
+          <p role="status" className="text-sm text-[var(--muted)]">
+            {coverageLimited
+              ? `반경 ${radiusKm}km 내 검색 범위의 일부만 확인했습니다. 확인한 범위에서 표시할 약국이 없습니다.`
+              : `반경 ${radiusKm}km 내에서 찾은 등록 약국이 없습니다.`}
+          </p>
           <Link
             href="/서울/전체"
             className="city-button city-button-secondary inline-flex min-h-11 items-center justify-center px-4 py-2 text-sm font-bold"
@@ -285,7 +303,7 @@ export default function NearbyPage() {
 
       {status === "error" && (
         <div className="city-panel border-l-4 border-[var(--coral)] bg-[#fff0dc] px-4 py-3 text-sm font-bold">
-          위치 기반 검색이 실패했습니다. 권한을 확인하시거나 지역별 페이지로 이동해 주세요.
+          <Link href="/서울/전체" className="underline">지역별 목록에서 다시 찾기</Link>
         </div>
       )}
       </div>

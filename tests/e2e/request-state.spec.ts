@@ -97,7 +97,8 @@ test("replacement nearby request clears the previous result before a held API fa
   await arrived.promise;
   await expect(phone).toHaveCount(0);
   release.resolve();
-  await expect(page.getByText("데이터를 불러오는 중 오류가 발생했습니다. 다시 시도해 주세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("약국 검색 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("반경 3km 내에서 찾은 등록 약국이 없습니다.", { exact: true })).toHaveCount(0);
   await expect(phone).toHaveCount(0);
 });
 
@@ -112,3 +113,24 @@ test("overnight result displays the previous schedule that explains its open sta
   await expect(card).toContainText("전날 시작한 영업 22:00 - 익일 02:00");
   await expect(card).not.toContainText("오늘 09:00 - 18:00");
 });
+
+for (const sample of [
+  { name: "complete empty result", items: [], coverageLimited: false,
+    expected: "반경 3km 내에서 찾은 등록 약국이 없습니다." },
+  { name: "limited empty result", items: [], coverageLimited: true,
+    expected: "반경 3km 내 검색 범위의 일부만 확인했습니다. 확인한 범위에서 표시할 약국이 없습니다." },
+  { name: "limited nonempty result", items: [oldPharmacy], coverageLimited: true,
+    expected: "반경 3km 내 검색 범위의 일부만 확인했습니다. 지역별 목록도 참고해 주세요." },
+]) {
+  test(`nearby distinguishes ${sample.name} from absence of open pharmacies`, async ({ page }) => {
+    await immediateLocation(page);
+    await page.route("**/api/nearby?**", (route) => route.fulfill({
+      json: { total: sample.items.length, items: sample.items, coverageLimited: sample.coverageLimited },
+    }));
+    await page.goto("/nearby");
+    await page.getByRole("button", { name: "현재 위치로 찾기", exact: true }).click();
+    await expect(page.getByText(sample.expected, { exact: true })).toBeVisible();
+    await expect(page.getByText("반경 3km 내 영업 약국이 없습니다.", { exact: true })).toHaveCount(0);
+    await expect(page.locator("article[data-pharmacy-id='REQUEST-OLD']")).toHaveCount(sample.items.length);
+  });
+}
