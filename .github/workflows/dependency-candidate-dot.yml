@@ -1,0 +1,48 @@
+name: Dependency candidate validation
+on:
+  push:
+    branches: [review/dot-todaypharm-dependencies-20261205]
+permissions:
+  contents: read
+concurrency:
+  group: dependency-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+      - name: Resolve candidate without changing repository refs
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact next@16.4.5 zod@4.6.7
+          npm update --package-lock-only --ignore-scripts cross-spawn ws
+      - name: Record only changed manifest and lock entries
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          const file = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const base = JSON.parse(cp.execFileSync('git', ['show', 'HEAD:package-lock.json'], { encoding: 'utf8' }));
+          const candidate = file('package-lock.json');
+          const keys = [...new Set([...Object.keys(base.packages), ...Object.keys(candidate.packages)])];
+          let lineCount = 0;
+          for (const key of keys) {
+            if (JSON.stringify(base.packages[key]) === JSON.stringify(candidate.packages[key])) continue;
+            console.log('CANDIDATE_ENTRY ' + JSON.stringify([key, candidate.packages[key] ?? null]));
+            lineCount += 1;
+          }
+          console.log('CANDIDATE_MANIFEST ' + JSON.stringify(file('package.json')));
+          console.log('CANDIDATE_COUNT ' + lineCount);
+          NODE
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx tsc --noEmit --project tsconfig.sync.json
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
