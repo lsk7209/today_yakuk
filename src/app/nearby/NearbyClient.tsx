@@ -303,7 +303,10 @@ export default function NearbyPage() {
 
       {status === "error" && (
         <div className="city-panel border-l-4 border-[var(--coral)] bg-[#fff0dc] px-4 py-3 text-sm font-bold">
-          <Link href="/서울/전체" className="underline">지역별 목록에서 다시 찾기</Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/#city-home-query" className="inline-flex min-h-11 items-center underline">지역·약국명으로 검색</Link>
+            <Link href="/서울/전체" className="inline-flex min-h-11 items-center underline">지역별 목록에서 다시 찾기</Link>
+          </div>
         </div>
       )}
       </div>

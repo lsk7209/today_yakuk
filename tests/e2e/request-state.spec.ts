@@ -134,3 +134,25 @@ for (const sample of [
     await expect(page.locator("article[data-pharmacy-id='REQUEST-OLD']")).toHaveCount(sample.items.length);
   });
 }
+
+test("denied location offers keyword search without another GPS request", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "geolocation", { value: {
+      getCurrentPosition: (_success: unknown, fail: (error: unknown) => void) =>
+        fail({ code: 1, PERMISSION_DENIED: 1 }),
+    } });
+  });
+  let requests = 0;
+  await page.route("**/api/nearby?**", (route) => {
+    requests += 1;
+    return route.fulfill({ json: { total: 0, items: [] } });
+  });
+  await page.goto("/nearby");
+  await page.getByRole("button", { name: "현재 위치로 찾기", exact: true }).click();
+  await expect(page.getByText("권한이 거부되었습니다. 지역별 찾기를 이용해 주세요.", { exact: true })).toBeVisible();
+  const fallback = page.getByRole("link", { name: "지역·약국명으로 검색", exact: true });
+  await expect(fallback).toHaveAttribute("href", "/#city-home-query");
+  await fallback.click();
+  await expect(page.getByPlaceholder("지역 또는 약국명 검색")).toBeVisible();
+  expect(requests).toBe(0);
+});
