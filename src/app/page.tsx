@@ -45,7 +45,7 @@ const provinces = [
 ];
 
 type NearbyPharmacy = PharmacyCardProps["pharmacy"] & { distanceKm?: number };
-type NearbyResponse = { items: NearbyPharmacy[]; total: number };
+type NearbyResponse = { items: NearbyPharmacy[]; total: number; coverageLimited?: boolean };
 const homeFaqSchema = buildFAQSchema(HOME_FAQ_ITEMS);
 
 export default function Home() {
@@ -98,7 +98,13 @@ export default function Home() {
           const list = data.items ?? [];
           setItems(list);
           setStatus("success");
-          setMessage(list.length ? null : `반경 ${radiusKm}km 내 약국을 찾지 못했습니다.`);
+          if (data.coverageLimited === true) {
+            setMessage(list.length
+              ? "일부 약국만 확인했습니다. 검색 결과에 없는 약국도 있을 수 있으니 지역·약국명으로 찾아보세요."
+              : "검색 범위의 일부만 확인해 약국이 없다고 판단할 수 없습니다. 지역·약국명으로 다시 찾아보세요.");
+          } else {
+            setMessage(list.length ? null : `반경 ${radiusKm}km 내 약국을 찾지 못했습니다.`);
+          }
           trackAnalyticsEvent("pharmacy_results_loaded", {
             search_mode: "gps",
             source_surface: "home",
