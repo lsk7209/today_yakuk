@@ -1,7 +1,7 @@
 import { OperatingHours } from "@/types/pharmacy";
 
 type Status = {
-  label: "영업 중" | "곧 종료" | "영업 종료" | "정보 없음" | "확인 필요" | "확인된 휴무";
+  label: "영업 중" | "곧 종료" | "영업 전" | "영업 종료" | "정보 없음" | "확인 필요" | "확인된 휴무";
   tone: "success" | "warning" | "muted";
   closesAt?: string;
   minutesUntilClose?: number;
@@ -135,6 +135,9 @@ export function getOperatingStatusAt(
 
   // Equal times are source-dependent (closed vs 24h), so never guess.
   if (openMin === closeMin) return { label: "확인 필요", tone: "muted" };
+
+  // A late opening is not a completed shift. Prior overnight intervals were checked above.
+  if (currentMin < openMin) return { label: "영업 전", tone: "muted" };
 
   return {
     label: "영업 종료",

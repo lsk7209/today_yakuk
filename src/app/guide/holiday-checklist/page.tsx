@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { buildArticleJsonLd } from "@/lib/seo";
 
-const metaTitle = "공휴일 대비 약국 이용 체크리스트";
+const metaTitle = "공휴일에 문 여는 약국 찾는 법: 공식 조회와 전화 확인";
 const metaDescription =
   "공휴일에는 E-GEN 또는 대한약사회 휴일지킴이약국에서 방문 날짜와 시간에 맞는 후보를 찾고, 출발 전에 약국에 전화해 도착 예정 시각에도 운영하는지 확인하세요.";
 
@@ -34,7 +34,7 @@ const steps = [
   {
     title: "2) 길찾기로 도착 시각 검증",
     detail:
-      "전화하기 전에 지도에서 예상 도착 시각을 확인하세요. 마감에 가까우면 접수가 가능한지도 함께 물어보세요.",
+      "전화하기 전에 지도에서 예상 도착 시각을 확인하세요. 처방전을 가져가고 마감에 가까우면 조제 접수가 가능한지도 함께 물어보세요.",
   },
   {
     title: "3) 전화로 영업·재고 재확인",
@@ -59,7 +59,7 @@ const faqs = [
   },
   {
     q: "위치 권한 없이도 찾을 수 있나요?",
-    a: "네. 권한을 주면 거리/반경 검색이 가능하고, 거부 시에는 지역 리스트(`/서울/전체` 등)로 바로 탐색할 수 있습니다.",
+    a: "네. 권한을 주면 거리/반경 검색이 가능하고, 거부 시에는 지역 리스트(예: 서울 전체 목록)로 바로 탐색할 수 있습니다.",
   },
 ];
 
@@ -82,7 +82,7 @@ export default function GuideHolidayChecklistPage() {
   const howToJsonLd = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: "공휴일 약국 이용 체크리스트",
+    name: metaTitle,
     description: metaDescription,
     url: "https://todaypharm.kr/guide/holiday-checklist",
     step: steps.map((s, i) => ({
@@ -111,7 +111,7 @@ export default function GuideHolidayChecklistPage() {
       <header className="space-y-3">
         <p className="text-sm font-semibold text-brand-700">가이드 · 공휴일</p>
         <p className="city-eyebrow">FIELD GUIDE / PHARMACY</p>
-        <h1 className="text-3xl font-bold leading-tight">공휴일 대비 약국 이용 체크리스트</h1>
+        <h1 className="text-3xl font-bold leading-tight">{metaTitle}</h1>
         <p className="text-base text-[var(--muted)] leading-relaxed">{metaDescription}</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="공식 공휴일 약국 검색">
           <a
@@ -128,6 +128,25 @@ export default function GuideHolidayChecklistPage() {
           </a>
         </div>
       </header>
+
+      <section aria-labelledby="holiday-in-practice" className="city-card border border-[var(--border)] bg-white p-6 space-y-4">
+        <h2 id="holiday-in-practice" className="text-xl font-semibold">검색 결과를 보고 어디로 갈지 정하는 법</h2>
+        <dl className="space-y-3 text-[var(--muted)]">
+          <div>
+            <dt className="font-semibold text-[var(--foreground)]">평소 영업시간만 보일 때</dt>
+            <dd>평일 시간표로 공휴일 운영을 판단하지 마세요. 방문할 날짜의 운영 안내를 찾아보고, 확인되지 않으면 출발 전에 전화하세요.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-[var(--foreground)]">검색 결과가 서로 다르거나 후보가 없을 때</dt>
+            <dd>약국 이름뿐 아니라 주소가 같은지 먼저 확인하세요. 전화로 확인되지 않으면 가까운 인접 지역까지 넓혀 새 후보를 찾으세요. 검색 결과가 없다는 것이 주변 약국이 모두 쉰다는 뜻은 아닙니다.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-[var(--foreground)]">마감에 가까운 경우</dt>
+            <dd>예를 들어 화면에 오후 6시 마감으로 나오고 오후 5시 50분 도착 예정이라면, “5시 50분쯤 도착하는데 그때도 방문 가능한가요?”라고 물어보세요. 처방전을 가져간다면 조제 접수가 가능한지도 확인하세요.</dd>
+          </div>
+        </dl>
+        <Link href="/guide/call-scripts" className="inline-block font-semibold text-brand-700 underline underline-offset-4">약국에 전화할 때 쓸 문장 더 보기</Link>
+      </section>
 
       <section className="city-card border bg-emerald-50 p-6 space-y-3">
         <h2 className="text-xl font-semibold text-brand-800">빠른 체크리스트</h2>

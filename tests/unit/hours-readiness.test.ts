@@ -12,4 +12,12 @@ assert.equal(getOperatingStatusAt({mon:{open:'2200',close:'0200',closed:true,clo
 assert.deepEqual(buildOpeningHoursSpecification({hpid:'closed',name:'fixture',address:'fixture',operating_hours:{mon:{open:'0900',close:'1800',closed:true,closure_source:'test:closed'}}}), []);
 assert.equal(hasRegisteredHours({open:'2200',close:'0200',closed:true,closure_source:'test:closed'}), false);
 assert.equal(isNightShiftAt({mon:{open:'2200',close:'0200',closed:true,closure_source:'test:closed'}},new Date('2026-11-02T14:00:00Z')),false);
+const friday = { fri: { open: '1100', close: '1800' }, holiday: { open: '1200', close: '1600' } };
+assert.equal(getOperatingStatusAt(friday, new Date('2026-12-18T10:59:59+09:00')).label, '영업 전');
+assert.equal(getOperatingStatusAt(friday, new Date('2026-12-18T11:00:00+09:00')).label, '영업 중');
+assert.equal(getOperatingStatusAt(friday, new Date('2026-12-18T18:00:00+09:00')).label, '영업 종료');
+assert.equal(getOperatingStatusAt(friday, new Date('2026-12-25T11:30:00+09:00'), { isHoliday: true }).label, '영업 전');
+assert.equal(getOperatingStatusAt({ fri: friday.fri }, new Date('2026-12-25T11:30:00+09:00'), { isHoliday: true }).label, '확인 필요');
+assert.equal(getOperatingStatusAt({ fri: { open: '1100', close: null } }, new Date('2026-12-18T10:00:00+09:00')).label, '정보 없음');
+assert.equal(getOperatingStatusAt({ thu: { open: '2100', close: '0200' }, fri: friday.fri }, new Date('2026-12-18T00:15:00+09:00')).label, '영업 중');
 console.log('PASS hours: holiday override, previous-day overnight, exact close, unknown calendar and explicit closure');
