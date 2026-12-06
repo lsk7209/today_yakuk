@@ -4,7 +4,7 @@ import { buildArticleJsonLd } from "@/lib/seo";
 
 const metaTitle = "공휴일 대비 약국 이용 체크리스트";
 const metaDescription =
-  "공휴일 영업 여부 확인, 종료 임박 시간, 전화·길찾기 활용, 대체 약국 찾기까지 한 번에 점검하세요.";
+  "공휴일에는 E-GEN 또는 대한약사회 휴일지킴이약국에서 방문 날짜와 시간에 맞는 후보를 찾고, 출발 전에 약국에 전화해 도착 예정 시각에도 운영하는지 확인하세요.";
 
 export const metadata: Metadata = {
   title: metaTitle,
@@ -19,41 +19,39 @@ export const metadata: Metadata = {
 };
 
 const checklist = [
-  "공휴일 필터 켜기 → 영업 중인 약국만 남기기",
-  "종료 임박 시간 확인 후 우선 방문",
-  "전화로 실제 영업/재고 확인",
-  "길찾기 실행으로 도착 시각 검증",
-  "혼잡 시 반경 3~5km로 확장 탐색",
-  "대체 약국 1~2곳 미리 즐겨찾기",
+  "공식 검색에서 방문 날짜와 시간에 맞는 후보 찾기",
+  "길찾기로 도착 예정 시각 확인",
+  "출발 전 전화로 도착 시각의 운영 여부와 필요한 약의 재고 확인",
+  "통화가 안 되거나 운영을 확인하지 못하면 다른 후보 찾기",
 ];
 
 const steps = [
   {
-    title: "1) 공휴일 필터와 종료 임박 체크",
+    title: "1) 공식 검색에서 공휴일 약국 후보 찾기",
     detail:
-      "리스트 상단 공휴일 필터를 켠 뒤, 상세 페이지에서 종료 예정 시간을 먼저 확인하세요. 닫히기 직전이면 가까운 대체 약국을 함께 확인합니다.",
+      "E-GEN 또는 대한약사회 휴일지킴이약국에서 지역과 방문 날짜·시간을 확인하세요. 연휴라면 날짜마다 운영시간이 다를 수 있습니다.",
   },
   {
     title: "2) 전화로 영업·재고 재확인",
     detail:
-      "공휴일엔 조기 마감이 있을 수 있습니다. 방문 전 전화로 실제 영업 여부와 필요한 일반약/처방전 약 재고를 확인하세요.",
+      "공휴일에는 조기 마감이나 임시 휴업이 있을 수 있습니다. 출발 전에 전화해 도착 예정 시각에도 운영하는지와 필요한 약의 재고를 확인하세요.",
   },
   {
     title: "3) 길찾기로 도착 시각 검증",
     detail:
-      "지도 길찾기를 실행해 예상 도착 시각을 확인하고, 종료 20~30분 전에 도착 가능한지 판단합니다.",
+      "전화하기 전에 지도에서 예상 도착 시각을 확인하세요. 마감에 가까우면 접수가 가능한지도 함께 물어보세요.",
   },
   {
     title: "4) 반경 확장 및 대체 약국 확보",
     detail:
-      "혼잡하면 반경을 3~5km로 넓혀 탐색합니다. 대체 약국 1~2곳을 즐겨찾기/메모해 두면 헛걸음을 줄입니다.",
+      "전화가 연결되지 않거나 운영을 확인하지 못하면 영업 중이라고 단정하지 말고 이동 가능한 다른 후보를 확인하세요.",
   },
 ];
 
 const faqs = [
   {
-    q: "공휴일 영업 정보는 얼마나 자주 갱신되나요?",
-    a: "공공데이터포털 기준으로 매일 동기화합니다. 상세 시간은 약국별로 다를 수 있어 전화 확인을 권장합니다.",
+    q: "약국오늘에 표시된 시간만 보고 방문해도 되나요?",
+    a: "약국오늘의 등록 시간표는 참고용입니다. 당일에 갱신되거나 실제로 영업 중임을 보장하지 않습니다. 출발 전에 해당 약국에 전화해 확인하세요.",
   },
   {
     q: "거리 정보는 어떻게 계산되나요?",
@@ -115,19 +113,19 @@ export default function GuideHolidayChecklistPage() {
         <p className="city-eyebrow">FIELD GUIDE / PHARMACY</p>
         <h1 className="text-3xl font-bold leading-tight">공휴일 대비 약국 이용 체크리스트</h1>
         <p className="text-base text-[var(--muted)] leading-relaxed">{metaDescription}</p>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/nearby"
+        <div className="flex flex-wrap gap-2" role="group" aria-label="공식 공휴일 약국 검색">
+          <a
+            href="https://www.e-gen.or.kr/egen/holiday_medical.do"
             className="inline-flex items-center rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-700"
           >
-            내 주변 바로 찾기
-          </Link>
-          <Link
-            href="/blog/holiday-pharmacy-open-check"
+            E-GEN에서 약국 찾기
+          </a>
+          <a
+            href="https://www.pharm114.or.kr/"
             className="inline-flex items-center rounded-full border border-[var(--border)] bg-white px-4 py-2 text-sm font-semibold text-[var(--foreground)] hover:border-brand-200"
           >
-            공휴일 팁 블로그 보기
-          </Link>
+            대한약사회 휴일지킴이약국에서 찾기
+          </a>
         </div>
       </header>
 
@@ -174,7 +172,7 @@ export default function GuideHolidayChecklistPage() {
           <div>
             <h2 className="text-xl font-semibold">다음 단계</h2>
             <p className="text-sm text-[var(--muted)]">
-              위치 권한을 허용해 반경 검색을 사용하거나, 지역 리스트로 바로 탐색하세요.
+              약국오늘의 주변·지역 검색은 후보 위치를 확인하는 데 활용하세요. 공휴일 운영 여부는 공식 검색과 전화로 다시 확인하세요.
             </p>
           </div>
           <div className="flex gap-2">
@@ -199,7 +197,7 @@ export default function GuideHolidayChecklistPage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link href="/blog/holiday-pharmacy-open-check" className="city-card border border-white bg-white p-4 hover:border-brand-200 transition-all">
             <p className="text-sm font-bold text-gray-900 hover:text-brand-700">공휴일에 약국이 열려 있나요? 빠른 확인 방법</p>
-            <p className="text-xs text-gray-500 mt-1">e-약은요·콜센터·약사회 활용법 포함</p>
+            <p className="text-xs text-gray-500 mt-1">E-GEN·대한약사회 검색과 출발 전 전화 확인</p>
           </Link>
           <Link href="/blog/pharmacy-visit-checklist-3" className="city-card border border-white bg-white p-4 hover:border-brand-200 transition-all">
             <p className="text-sm font-bold text-gray-900 hover:text-brand-700">약국 방문 전 확인 3가지</p>
@@ -227,4 +225,3 @@ export default function GuideHolidayChecklistPage() {
     </div>
   );
 }
-
