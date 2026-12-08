@@ -98,7 +98,7 @@ jobs:
           test "$ready" = true
           docker exec todaypharm-ci node -e "Promise.all(['/rss.xml','/api/blog/recent'].map(p=>fetch('http://127.0.0.1:3000'+p).then(async r=>{if(!r.ok || !(await r.text()).includes('migration-fixture')) throw Error(p)}))).catch(e=>{console.error(e);process.exit(1)})"
       - name: Package the tested image for OVH
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         shell: bash
         run: |
           set -euo pipefail
@@ -121,3 +121,11 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: todaypharm-ci-image-proof-${{ github.sha }}
+          path: ovh-image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
