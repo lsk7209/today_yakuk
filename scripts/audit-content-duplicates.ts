@@ -84,7 +84,7 @@ function parseRenderedPublishedCount(html: string): number {
 async function main() {
   const options = parseOptions(process.argv.slice(2));
   const root = process.cwd();
-  const blogRoot = path.join(root, "src", "app", "blog");
+  const blogRoot = path.join(root, "src", "app", "(public)", "blog");
   const targetRoute = `/blog/${options.slug}`;
   const targetUrl = new URL(targetRoute, options.siteUrl).href;
   const normalizedTitle = normalize(options.title);
@@ -169,7 +169,7 @@ async function main() {
     target: { slug: options.slug, title: options.title, route: targetRoute },
     localStatic: {
       comparedRouteFiles: staticRouteFiles.length,
-      comparedRegistry: "src/app/blog/page.tsx",
+      comparedRegistry: "src/app/(public)/blog/page.tsx",
       slugMatchesExcludingTarget: localSources.filter((source) =>
         declaresTargetSlug(source, options.slug),
       ).length,

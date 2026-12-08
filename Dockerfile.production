@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Production image: build public snapshots from a scoped read-only Turso token.
+# Production image: build from cloud data or defer database reads to the runtime SQLite database.
 FROM node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -12,6 +12,7 @@ FROM base AS builder
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 ARG TURSO_DATABASE_URL
+ARG TODAYPHARM_BUILD_DATABASE=cloud
 ARG NEXT_PUBLIC_GA_ID=G-NPMV2G9KPK
 ARG NEXT_PUBLIC_ADSENSE_PUB_ID=ca-pub-3050601904412736
 ARG NEXT_PUBLIC_ADSENSE_SERVING_ENABLED=false
@@ -23,19 +24,29 @@ ENV NODE_ENV=production \
     NEXT_PUBLIC_ADSENSE_SERVING_ENABLED=${NEXT_PUBLIC_ADSENSE_SERVING_ENABLED} \
     NEXT_PUBLIC_AFFILIATE_ADS_ENABLED=${NEXT_PUBLIC_AFFILIATE_ADS_ENABLED} \
     NODE_OPTIONS=--max-old-space-size=2048
-RUN --mount=type=secret,id=turso_auth_token,required=true \
+RUN --mount=type=secret,id=turso_auth_token \
     set -eu; \
     test ! -e .migration-data; \
     test ! -e .env; \
     test ! -e .env.production; \
-    test -n "$TURSO_DATABASE_URL"; \
-    case "$TURSO_DATABASE_URL" in libsql://*|https://*) ;; *) exit 1;; esac; \
     test -z "${MIGRATION_STAGING:-}"; \
     test -z "${NEXT_PUBLIC_MIGRATION_STAGING:-}"; \
-    TURSO_AUTH_TOKEN="$(cat /run/secrets/turso_auth_token)"; \
-    test -n "$TURSO_AUTH_TOKEN"; \
-    export TURSO_DATABASE_URL TURSO_AUTH_TOKEN; \
-    npm run build
+    case "$TODAYPHARM_BUILD_DATABASE" in \
+      cloud) \
+        case "$TURSO_DATABASE_URL" in libsql://*|https://*) ;; *) exit 1;; esac; \
+        TURSO_AUTH_TOKEN="$(cat /run/secrets/turso_auth_token)"; \
+        test -n "$TURSO_AUTH_TOKEN"; \
+        export TURSO_DATABASE_URL TURSO_AUTH_TOKEN;; \
+      runtime) \
+        test -z "${TURSO_DATABASE_URL:-}"; \
+        test ! -e /run/secrets/turso_auth_token; \
+        unset TURSO_DATABASE_URL TURSO_AUTH_TOKEN;; \
+      *) exit 1;; \
+    esac; \
+    npm run build; \
+    if [ "$TODAYPHARM_BUILD_DATABASE" = runtime ]; then \
+      node -e 'const { routes } = require("./.next/prerender-manifest.json"); for (const path of ["/api/blog/recent", "/rss.xml"]) { if (Object.hasOwn(routes, path)) throw Error("Database-backed route prerendered: " + path); }'; \
+    fi
 
 FROM base AS runner
 ARG NEXT_PUBLIC_GA_ID=G-NPMV2G9KPK

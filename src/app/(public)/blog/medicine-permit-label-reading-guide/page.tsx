@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd, buildBreadcrumbSchema } from "@/components/seo/json-ld";
-import octoberAudit from "../../../../content/data-audits/2026-10-08.json";
+import octoberAudit from "../../../../../content/data-audits/2026-10-08.json";
 
 const slug = "/blog/medicine-permit-label-reading-guide";
 const title = "의약품 허가정보 읽는 순서: 효능·용법·주의사항 확인법";

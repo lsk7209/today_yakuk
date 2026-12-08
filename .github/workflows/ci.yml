@@ -43,3 +43,35 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  sqlite-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the runtime SQLite image
+        run: docker build --file Dockerfile.production --build-arg TODAYPHARM_BUILD_DATABASE=runtime --tag todaypharm-ci:sqlite .
+      - name: Exercise the image with an isolated synthetic database
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture_dir="$(mktemp -d)"
+          trap 'docker rm -f todaypharm-ci >/dev/null 2>&1 || true; rm -rf -- "$fixture_dir"' EXIT
+          mkdir -p "$fixture_dir/scripts" "$fixture_dir/runtime"
+          cp scripts/create-migration-fixture.py scripts/init-turso-schema.mjs "$fixture_dir/scripts/"
+          python3 "$fixture_dir/scripts/create-migration-fixture.py"
+          cp "$fixture_dir/.migration-data/todaypharm.sqlite" "$fixture_dir/runtime/todaypharm.sqlite"
+          chmod 755 "$fixture_dir" "$fixture_dir/runtime"
+          sudo chown 1001:1001 "$fixture_dir/runtime" "$fixture_dir/runtime/todaypharm.sqlite"
+          docker run --pull never --network none --detach --name todaypharm-ci \
+            --mount "type=bind,src=$fixture_dir/runtime,dst=/data" \
+            -e TURSO_DATABASE_URL=file:/data/todaypharm.sqlite -e TURSO_AUTH_TOKEN=local-file-unused \
+            -e ADMIN_PASSWORD=synthetic-fixture-only -e JWT_SECRET=synthetic-fixture-only \
+            -e REVALIDATION_SECRET=synthetic-fixture-only todaypharm-ci:sqlite
+          ready=false
+          for attempt in $(seq 1 30); do
+            if docker exec todaypharm-ci node -e "fetch('http://127.0.0.1:3000/api/health/ready').then(async r=>{if(!r.ok || !(await r.json()).ok) process.exit(1)}).catch(()=>process.exit(1))"; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          docker exec todaypharm-ci node -e "Promise.all(['/rss.xml','/api/blog/recent'].map(p=>fetch('http://127.0.0.1:3000'+p).then(async r=>{if(!r.ok || !(await r.text()).includes('migration-fixture')) throw Error(p)}))).catch(e=>{console.error(e);process.exit(1)})"

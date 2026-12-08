@@ -4,8 +4,8 @@ import SiteHeader from "@/components/city-signal/site-header";
 import SiteFooter from "@/components/city-signal/site-footer";
 import Script from "next/script";
 import { Suspense } from "react";
-import "./globals.css";
-import "./city-signal.css";
+import "../globals.css";
+import "../city-signal.css";
 import { getSiteUrl } from "@/lib/site-url";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import { StagingProvider } from "@/components/staging/StagingProvider";
@@ -27,13 +27,13 @@ const isProductionRuntime = process.env.NODE_ENV === "production" && !isMigratio
 const adsenseId = isProductionRuntime ? getAdsenseClientId() : "";
 
 const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
+  src: "../fonts/GeistVF.woff",
   variable: "--font-geist-sans",
   weight: "100 900",
   display: "swap",
 });
 const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
+  src: "../fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
   display: "swap",
@@ -125,6 +125,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[var(--background)] text-[var(--foreground)]`}
       >
+        {isProductionRuntime && !staging ? (
+          <Script id="affiliate-os-fleet" src="https://dashboard.item79.com/fleet-widget.js" strategy="afterInteractive" />
+        ) : null}
         {!staging && gaId ? (
           <>
             <Script
