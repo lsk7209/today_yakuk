@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getTursoClient, parseJson } from "@/lib/turso";
 
 export const revalidate = 3600;
 
 export async function GET() {
+  if (!process.env.TURSO_DATABASE_URL) await connection();
   try {
     const db = getTursoClient();
     const result = await db.execute({
@@ -26,8 +27,10 @@ export async function GET() {
       headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600" },
     });
   } catch {
-    return NextResponse.json([], {
-      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600" },
+    console.error("recent_blog_query_failed");
+    return NextResponse.json({ message: "최근 글을 불러올 수 없습니다." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
     });
   }
 }

@@ -95,7 +95,13 @@ export async function listPublishedContent(limit = 20): Promise<ContentItem[]> {
   );
 }
 
-async function listPublishedContentUncached(limit = 20): Promise<ContentItem[]> {
+export async function listPublishedContentStrict(limit = 20): Promise<ContentItem[]> {
+  return cacheDbRead(["content", "published-list-strict", String(limit)], () =>
+    listPublishedContentUncached(limit, true),
+  );
+}
+
+async function listPublishedContentUncached(limit = 20, failOnError = false): Promise<ContentItem[]> {
   try {
     const db = getTursoClient();
     const result = await db.execute({
@@ -107,6 +113,10 @@ async function listPublishedContentUncached(limit = 20): Promise<ContentItem[]> 
     });
     return result.rows.map(rowToContent);
   } catch (e) {
+    if (failOnError) {
+      console.error("published_content_query_failed");
+      throw e;
+    }
     console.error("listPublishedContent exception", e);
     return [];
   }

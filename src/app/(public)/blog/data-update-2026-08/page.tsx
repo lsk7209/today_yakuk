@@ -4,9 +4,9 @@ import {
   JsonLd,
   buildBreadcrumbSchema,
 } from "@/components/seo/json-ld";
-import audit from "../../../../content/data-audits/2026-08-27.json";
-import followUpAudit from "../../../../content/data-audits/2026-08-28.json";
-import octoberAudit from "../../../../content/data-audits/2026-10-08.json";
+import audit from "../../../../../content/data-audits/2026-08-27.json";
+import followUpAudit from "../../../../../content/data-audits/2026-08-28.json";
+import octoberAudit from "../../../../../content/data-audits/2026-10-08.json";
 
 const slug = "/blog/data-update-2026-08";
 const supplementCount = audit.publicSitemap.datasets.supplements.entriesSinceCutoff;

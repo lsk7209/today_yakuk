@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import "../globals.css";
 
 export const metadata: Metadata = {
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
@@ -12,6 +13,8 @@ export default function AdminLayout({
     children: React.ReactNode;
 }) {
     return (
+      <html lang="ko">
+        <body>
         <div className="min-h-screen bg-gray-50">
             <nav className="bg-white border-b sticky top-0 z-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,5 +48,7 @@ export default function AdminLayout({
                 {children}
             </main>
         </div>
+        </body>
+      </html>
     );
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import NightGuide from '../../src/app/blog/night-pharmacy-3steps/page';
+import NightGuide from '../../src/app/(public)/blog/night-pharmacy-3steps/page';
 
 const html=renderToStaticMarkup(createElement(NightGuide));
 assert.doesNotMatch(html,/24,000|250여|2\.3배|40%|60%|검토를 거쳤|야간·24시간 필터/);

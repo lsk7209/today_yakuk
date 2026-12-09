@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { listPublishedContent } from "@/lib/data/content";
+import { connection, NextResponse } from "next/server";
+import { listPublishedContentStrict } from "@/lib/data/content";
 import { getSiteUrl } from "@/lib/site-url";
 
 const SITE_URL = getSiteUrl();
@@ -35,7 +35,16 @@ function stripHtml(html: string) {
 export const revalidate = 3600;
 
 export async function GET() {
-  const items = await listPublishedContent(30);
+  if (!process.env.TURSO_DATABASE_URL) await connection();
+  let items;
+  try {
+    items = await listPublishedContentStrict(30);
+  } catch {
+    return new NextResponse("Feed temporarily unavailable", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   const latestPublishedAt = items[0]?.published_at || items[0]?.publish_at;
   const latestStaticDate = STATIC_FEED_ITEMS.reduce(
     (latest, item) => item.date > latest ? item.date : latest,

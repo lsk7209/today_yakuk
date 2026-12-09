@@ -363,7 +363,7 @@ function readJsonArray(filePath: string) {
 async function collectExistingTitles(v2Slugs: Set<string>): Promise<ExistingTitle[]> {
   const existing: ExistingTitle[] = [];
 
-  const staticBlogDir = path.join(process.cwd(), "src", "app", "blog");
+  const staticBlogDir = path.join(process.cwd(), "src", "app", "(public)", "blog");
   if (fs.existsSync(staticBlogDir)) {
     const files = fs.readdirSync(staticBlogDir, { withFileTypes: true });
     for (const file of files) {

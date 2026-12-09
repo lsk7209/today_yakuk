@@ -631,7 +631,7 @@ function slugify(value: string) {
 
 async function collectExistingTitles(v4Slugs: Set<string>): Promise<ExistingTitle[]> {
   const existing: ExistingTitle[] = [];
-  const staticBlogDir = path.join(process.cwd(), "src", "app", "blog");
+  const staticBlogDir = path.join(process.cwd(), "src", "app", "(public)", "blog");
   if (fs.existsSync(staticBlogDir)) {
     fs.readdirSync(staticBlogDir, { withFileTypes: true }).forEach((file) => {
       if (!file.isDirectory() || file.name.startsWith("[")) return;

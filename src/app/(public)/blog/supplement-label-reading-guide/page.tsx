@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd, buildBreadcrumbSchema } from "@/components/seo/json-ld";
-import baselineAudit from "../../../../content/data-audits/2026-08-27.json";
-import followUpAudit from "../../../../content/data-audits/2026-08-28.json";
+import baselineAudit from "../../../../../content/data-audits/2026-08-27.json";
+import followUpAudit from "../../../../../content/data-audits/2026-08-28.json";
 
 const slug = "/blog/supplement-label-reading-guide";
 const title = "영양제 라벨 읽는 순서: 기능성·원료명·섭취량";

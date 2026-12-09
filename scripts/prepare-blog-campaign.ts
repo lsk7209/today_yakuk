@@ -304,7 +304,7 @@ function getPublishAt(index: number, firstPublishAt: Date) {
 async function collectExistingTitles(): Promise<ExistingTitle[]> {
   const existing: ExistingTitle[] = [];
 
-  const staticBlogDir = path.join(process.cwd(), "src", "app", "blog");
+  const staticBlogDir = path.join(process.cwd(), "src", "app", "(public)", "blog");
   if (fs.existsSync(staticBlogDir)) {
     const files = fs.readdirSync(staticBlogDir, { withFileTypes: true });
     for (const file of files) {

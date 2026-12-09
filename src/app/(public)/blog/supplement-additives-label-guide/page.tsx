@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd, buildBreadcrumbSchema } from "@/components/seo/json-ld";
-import scheduleAudit from "../../../../content/schedule-audits/2026-08-28.json";
+import scheduleAudit from "../../../../../content/schedule-audits/2026-08-28.json";
 
 const slug = "/blog/supplement-additives-label-guide";
 const title = "영양제 첨가물 표시 읽는 법: 원료·기능성분과 구분하기";

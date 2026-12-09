@@ -69,6 +69,22 @@ async function run(name: string, test: () => void | Promise<void>) {
 }
 
 async function main() {
+  await run("campaign generators collect static slugs and titles from public routes", () => {
+    const root = process.cwd();
+    for (const suffix of ["", "-v2", "-v3", "-v4"]) {
+      const script = fs.readFileSync(path.join(root, `scripts/prepare-blog-campaign${suffix}.ts`), "utf8");
+      const expression = script.match(/const staticBlogDir = ([^;]+);/)?.[1];
+      assert.ok(expression, `missing static blog directory in ${suffix || "v1"}`);
+      const blogDir = vm.runInNewContext(expression, { path, process: { cwd: () => root } }) as string;
+      const slug = "holiday-pharmacy-open-check";
+      const pagePath = path.join(blogDir, slug, "page.tsx");
+      assert.ok(fs.existsSync(pagePath), `${suffix || "v1"} must find static slug ${slug}`);
+      const title = fs.readFileSync(pagePath, "utf8").match(/const\s+metaTitle\s*=\s*"([^"]+)"/)?.[1];
+      assert.equal(title, "공휴일에 약국이 열려 있나요? 빠른 확인 방법");
+      assert.match(script, /existing\.push\(\{ title: match\?\.\[1\] \?\? file\.name\.replace\(\/-\/g, " "\), slug: file\.name \}\)/);
+    }
+  });
+
   await run("safe highlighting escapes source HTML before adding trusted markup", () => {
     const html = highlightSafeText('<img src=x onerror="alert(1)"> 02:30', [
       { pattern: /\d{2}:\d{2}/g, className: "time" },
@@ -326,7 +342,7 @@ async function main() {
       path.join(process.cwd(), "src/lib/sitemap-content.ts"),
       "utf8",
     );
-    const layout = fs.readFileSync(path.join(process.cwd(), "src/app/layout.tsx"), "utf8");
+    const layout = fs.readFileSync(path.join(process.cwd(), "src/app/(public)/layout.tsx"), "utf8");
     assert.doesNotMatch(sitemapIndex, /<lastmod>/);
     assert.doesNotMatch(sitemap, /SEO_TEMPLATE_REVISION/);
     assert.doesNotMatch(sitemap, /lastModified:\s*new Date\(\)/);
@@ -852,11 +868,11 @@ async function main() {
   await run("data-backed content avoids unsupported verification and absence claims", () => {
     const root = process.cwd();
     const supplementPage = fs.readFileSync(
-      path.join(root, "src/app/wiki/product/[id]/page.tsx"),
+      path.join(root, "src/app/(public)/wiki/product/[id]/page.tsx"),
       "utf8",
     );
     const medicinePage = fs.readFileSync(
-      path.join(root, "src/app/wiki/medicine/[id]/page.tsx"),
+      path.join(root, "src/app/(public)/wiki/medicine/[id]/page.tsx"),
       "utf8",
     );
     const additiveSignal = fs.readFileSync(
@@ -864,15 +880,15 @@ async function main() {
       "utf8",
     );
     const updatePage = fs.readFileSync(
-      path.join(root, "src/app/blog/data-update-2026-08/page.tsx"),
+      path.join(root, "src/app/(public)/blog/data-update-2026-08/page.tsx"),
       "utf8",
     );
     const labelGuide = fs.readFileSync(
-      path.join(root, "src/app/blog/supplement-label-reading-guide/page.tsx"),
+      path.join(root, "src/app/(public)/blog/supplement-label-reading-guide/page.tsx"),
       "utf8",
     );
     const additivesGuide = fs.readFileSync(
-      path.join(root, "src/app/blog/supplement-additives-label-guide/page.tsx"),
+      path.join(root, "src/app/(public)/blog/supplement-additives-label-guide/page.tsx"),
       "utf8",
     );
     const autoEnrichment = fs.readFileSync(
@@ -884,10 +900,10 @@ async function main() {
       "utf8",
     );
     const comparePage = fs.readFileSync(
-      path.join(root, "src/app/wiki/vs/[compareId]/page.tsx"),
+      path.join(root, "src/app/(public)/wiki/vs/[compareId]/page.tsx"),
       "utf8",
     );
-    const blogIndex = fs.readFileSync(path.join(root, "src/app/blog/page.tsx"), "utf8");
+    const blogIndex = fs.readFileSync(path.join(root, "src/app/(public)/blog/page.tsx"), "utf8");
     const sitemap = fs.readFileSync(path.join(root, "src/lib/sitemap-content.ts"), "utf8");
     const auditManifest = JSON.parse(
       fs.readFileSync(path.join(root, "content/data-audits/2026-08-27.json"), "utf8"),
@@ -1026,7 +1042,7 @@ async function main() {
     assert.doesNotMatch(blogIndex, /supplement-additives-label-guide/);
     assert.doesNotMatch(sitemap, /supplement-additives-label-guide/);
     const medicineGuide = fs.readFileSync(
-      path.join(root, "src/app/blog/medicine-permit-label-reading-guide/page.tsx"),
+      path.join(root, "src/app/(public)/blog/medicine-permit-label-reading-guide/page.tsx"),
       "utf8",
     );
     const octoberManifest = JSON.parse(
@@ -1141,10 +1157,10 @@ async function main() {
 
   await run("content templates route readers to the measurable nearby funnel", () => {
     const root = process.cwd();
-    const productPage = fs.readFileSync(path.join(root, "src/app/wiki/product/[id]/page.tsx"), "utf8");
-    const medicinePage = fs.readFileSync(path.join(root, "src/app/wiki/medicine/[id]/page.tsx"), "utf8");
-    const dynamicBlog = fs.readFileSync(path.join(root, "src/app/blog/[slug]/page.tsx"), "utf8");
-    const ingredientPage = fs.readFileSync(path.join(root, "src/app/wiki/ingredient/[name]/page.tsx"), "utf8");
+    const productPage = fs.readFileSync(path.join(root, "src/app/(public)/wiki/product/[id]/page.tsx"), "utf8");
+    const medicinePage = fs.readFileSync(path.join(root, "src/app/(public)/wiki/medicine/[id]/page.tsx"), "utf8");
+    const dynamicBlog = fs.readFileSync(path.join(root, "src/app/(public)/blog/[slug]/page.tsx"), "utf8");
+    const ingredientPage = fs.readFileSync(path.join(root, "src/app/(public)/wiki/ingredient/[name]/page.tsx"), "utf8");
     for (const source of [productPage, medicinePage, dynamicBlog, ingredientPage]) {
       assert.match(source, /href="\/nearby"/);
       assert.match(source, /data-analytics-event="content_to_nearby_click"/);
@@ -1154,11 +1170,11 @@ async function main() {
 
   await run("pediatric fever guidance avoids contradictory procedural schema", () => {
     const comparisonSource = fs.readFileSync(
-      path.join(process.cwd(), "src/app/blog/kids-fever-medicine-comparison/page.tsx"),
+      path.join(process.cwd(), "src/app/(public)/blog/kids-fever-medicine-comparison/page.tsx"),
       "utf8",
     );
     const hangoverSource = fs.readFileSync(
-      path.join(process.cwd(), "src/app/blog/digestion-hangover-pharmacy-guide/page.tsx"),
+      path.join(process.cwd(), "src/app/(public)/blog/digestion-hangover-pharmacy-guide/page.tsx"),
       "utf8",
     );
     for (const source of [comparisonSource, hangoverSource]) {
@@ -1180,9 +1196,9 @@ async function main() {
   await run("crawl controls expose only validated pagination states", () => {
     const root = process.cwd();
     const robots = fs.readFileSync(path.join(root, "src/app/robots.ts"), "utf8");
-    const wikiIndex = fs.readFileSync(path.join(root, "src/app/wiki/page.tsx"), "utf8");
-    const tagPage = fs.readFileSync(path.join(root, "src/app/wiki/tag/[keyword]/page.tsx"), "utf8");
-    const regionPage = fs.readFileSync(path.join(root, "src/app/[province]/[city]/page.tsx"), "utf8");
+    const wikiIndex = fs.readFileSync(path.join(root, "src/app/(public)/wiki/page.tsx"), "utf8");
+    const tagPage = fs.readFileSync(path.join(root, "src/app/(public)/wiki/tag/[keyword]/page.tsx"), "utf8");
+    const regionPage = fs.readFileSync(path.join(root, "src/app/(public)/[province]/[city]/page.tsx"), "utf8");
     const regionList = fs.readFileSync(path.join(root, "src/components/pharmacy-list-infinite.tsx"), "utf8");
     const manifest = fs.readFileSync(path.join(root, "src/app/manifest.ts"), "utf8");
     const sitemapRoute = fs.readFileSync(
@@ -1256,7 +1272,7 @@ async function main() {
       scripts: Record<string, string>;
     };
     const nearby = fs.readFileSync(path.join(root, "src/app/api/nearby/route.ts"), "utf8");
-    const tagPage = fs.readFileSync(path.join(root, "src/app/wiki/tag/[keyword]/page.tsx"), "utf8");
+    const tagPage = fs.readFileSync(path.join(root, "src/app/(public)/wiki/tag/[keyword]/page.tsx"), "utf8");
 
     assert.match(turso, /export function getRequiredTursoClient/);
     for (const file of [
@@ -1407,7 +1423,7 @@ async function main() {
   });
 
   await run("holiday pharmacy guidance renders sourced instructions and matching FAQ data", () => {
-    const source = fs.readFileSync(path.join(process.cwd(), "src/app/blog/holiday-pharmacy-open-check/page.tsx"), "utf8");
+    const source = fs.readFileSync(path.join(process.cwd(), "src/app/(public)/blog/holiday-pharmacy-open-check/page.tsx"), "utf8");
     const compiled = ts.transpileModule(source, {
       reportDiagnostics: true,
       compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
@@ -1467,8 +1483,8 @@ async function main() {
       } });
       return { html: renderToStaticMarkup(createElement(pageExports.default)), metadata: pageExports.metadata };
     }
-    const nearby = renderSource("src/app/nearby/NearbyClient.tsx").html;
-    const guide = renderSource("src/app/guide/night-weekend/page.tsx");
+    const nearby = renderSource("src/app/(public)/nearby/NearbyClient.tsx").html;
+    const guide = renderSource("src/app/(public)/guide/night-weekend/page.tsx");
     const visible = guide.html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
     for (const radius of [3, 5, 10]) {
       assert.ok(nearby.includes(`반경 ${radius}km`), `Actual nearby control missing: ${radius}km`);
@@ -1534,8 +1550,8 @@ async function main() {
       assert.equal(canRequestAds(route, true), false, route);
     }
 
-    const layout = fs.readFileSync(path.join(process.cwd(), "src/app/layout.tsx"), "utf8");
-    const notFound = fs.readFileSync(path.join(process.cwd(), "src/app/not-found.tsx"), "utf8");
+    const layout = fs.readFileSync(path.join(process.cwd(), "src/app/(public)/layout.tsx"), "utf8");
+    const notFound = fs.readFileSync(path.join(process.cwd(), "src/app/(public)/not-found.tsx"), "utf8");
     const adSlot = fs.readFileSync(path.join(process.cwd(), "src/components/ads/AdSlot.tsx"), "utf8");
     const head = layout.match(/<head>([\s\S]*?)<\/head>/)?.[1] || "";
     assert.doesNotMatch(head, /<script[\s\S]*?adsbygoogle\.js/);
