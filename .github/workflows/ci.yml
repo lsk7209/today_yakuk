@@ -114,6 +114,30 @@ jobs:
           done
           test "$ready" = true
           docker exec todaypharm-ci node -e "Promise.all(['/rss.xml','/api/blog/recent'].map(p=>fetch('http://127.0.0.1:3000'+p).then(async r=>{if(!r.ok || !(await r.text()).includes('migration-fixture')) throw Error(p)}))).catch(e=>{console.error(e);process.exit(1)})"
+      - name: Test the ETL source artifact contract
+        run: python3 -m unittest discover -s tests -p test_etl_artifact.py
+      - name: Package the tested ETL source and dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          image_id=$(docker image inspect --format '{{.Id}}' todaypharm-ci:sqlite)
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image_id")" = "$GITHUB_SHA"
+          mkdir -p ovh-etl
+          python3 scripts/etl_artifact.py pack --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --image-id "$image_id" --output ovh-etl/todaypharm-etl.tar.gz
+          python3 scripts/etl_artifact.py verify --archive ovh-etl/todaypharm-etl.tar.gz --manifest ovh-etl/todaypharm-etl.tar.gz.json --revision "$GITHUB_SHA" --image-id "$image_id"
+          probe=$(mktemp -d)
+          trap 'rm -rf -- "$probe"' EXIT
+          tar -xzf ovh-etl/todaypharm-etl.tar.gz -C "$probe"
+          (cd "$probe" && node node_modules/ts-node/dist/bin.js --project tsconfig.sync.json -e "require('./scripts/publish-queue.ts')")
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: todaypharm-etl-${{ github.sha }}
+          path: ovh-etl/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
       - name: Package the tested image for OVH
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         shell: bash
