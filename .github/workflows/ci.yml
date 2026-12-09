@@ -49,6 +49,8 @@ jobs:
 
   sqlite-image:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     timeout-minutes: 30
     needs: [validate, browser]
     steps:
