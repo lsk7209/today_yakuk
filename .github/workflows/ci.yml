@@ -73,6 +73,21 @@ jobs:
           docker build --file Dockerfile.production --build-arg TODAYPHARM_BUILD_DATABASE=runtime \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag todaypharm-ci:sqlite --tag "ovh-todaypharm-production:$GITHUB_SHA" .
+      - name: Test ETL smoke contract
+        run: python3 -m unittest discover -s tests -p test_verify_etl_image_candidate.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+      - name: Install locked ETL dependencies
+        run: npm ci --no-fund
+      - name: Exercise ETL freshness offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          image_id=$(docker image inspect --format '{{.Id}}' todaypharm-ci:sqlite)
+          python3 scripts/verify_etl_image_candidate.py --image "$image_id" \
+            --revision "$GITHUB_SHA" --source "$GITHUB_WORKSPACE"
       - name: Exercise the image with an isolated synthetic database
         shell: bash
         run: |
