@@ -1,5 +1,6 @@
 "use client";
 
+import { hasPostSlug, publishedPostPath } from "@/lib/blog-routes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
@@ -17,7 +18,7 @@ export default function RecentBlogPosts() {
   useEffect(() => {
     fetch("/api/blog/recent")
       .then((r) => r.json())
-      .then((data: Post[]) => setPosts(data ?? []))
+      .then((data: Post[]) => setPosts(Array.isArray(data) ? data.filter(hasPostSlug) : []))
       .catch(() => {});
   }, []);
 
@@ -41,7 +42,7 @@ export default function RecentBlogPosts() {
         {posts.map((post) => (
           <Link
             key={post.slug}
-            href={`/blog/${post.slug}`}
+            href={publishedPostPath(post.slug)}
             className="group rounded-none border border-[var(--border)] bg-[var(--fog)] p-4 hover:border-brand-200 hover:bg-brand-50/30 transition-all"
           >
             <h3 className="text-sm font-bold text-[var(--ink)] group-hover:text-brand-700 line-clamp-2 leading-snug">

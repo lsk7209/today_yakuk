@@ -56,19 +56,24 @@ export async function finishSyncRun(
   });
 }
 
+const thresholdsMs: Record<SyncSource, number> = {
+  pharmacies: 36 * 60 * 60 * 1000,
+  hff: 9 * 24 * 60 * 60 * 1000,
+  medicines: 9 * 24 * 60 * 60 * 1000,
+};
+
+export const syncSources = Object.keys(thresholdsMs) as SyncSource[];
+
+export function syncFreshnessState(now: Date, source: SyncSource, finishedAt: string | null | undefined) {
+  if (finishedAt === undefined) return "missing";
+  const age = now.getTime() - Date.parse(finishedAt ?? "");
+  if (!Number.isFinite(age) || age < 0) return "invalid";
+  return age > thresholdsMs[source] ? "delayed" : "fresh";
+}
+
 export function staleSources(
   now: Date,
   latestSuccess: Partial<Record<SyncSource, string>>,
 ) {
-  const thresholdsMs: Record<SyncSource, number> = {
-    pharmacies: 36 * 60 * 60 * 1000,
-    hff: 9 * 24 * 60 * 60 * 1000,
-    medicines: 9 * 24 * 60 * 60 * 1000,
-  };
-  return (Object.keys(thresholdsMs) as SyncSource[]).filter((source) => {
-    const value = latestSuccess[source];
-    if (!value) return true;
-    const timestamp = new Date(value).getTime();
-    return !Number.isFinite(timestamp) || now.getTime() - timestamp > thresholdsMs[source];
-  });
+  return syncSources.filter(source => syncFreshnessState(now, source, latestSuccess[source]) !== "fresh");
 }

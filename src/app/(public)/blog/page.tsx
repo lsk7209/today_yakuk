@@ -1,3 +1,4 @@
+import { hasPostSlug, publishedPostPath } from "@/lib/blog-routes";
 import Link from "next/link";
 import Image from "next/image";
 import { getTursoClient, parseJson } from "@/lib/turso";
@@ -211,7 +212,7 @@ async function BlogIndexContent({
     ai_summary: r.ai_summary as string | null,
     published_at: r.published_at as string | null,
     image_url: parseJson(r.image_url, r.image_url as string | null),
-  }));
+  })).filter(hasPostSlug);
 
   const totalPosts = count;
   const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
@@ -224,7 +225,7 @@ async function BlogIndexContent({
     })),
     ...(posts as BlogPost[]).map((p, i) => ({
       position: STATIC_POSTS.length + i + 1,
-      url: `/blog/${p.slug}`,
+      url: publishedPostPath(p.slug),
       name: p.title,
     })),
   ];
@@ -278,7 +279,7 @@ async function BlogIndexContent({
             (posts as BlogPost[]).map((post) => (
               <Link
                 key={post.slug}
-                href={`/blog/${post.slug}`}
+                href={publishedPostPath(post.slug)}
                 className="city-card group flex flex-col h-full overflow-hidden"
               >
                 <div className="relative w-full aspect-[16/9] bg-[var(--fog)] border-b-2 border-[var(--ink)]">

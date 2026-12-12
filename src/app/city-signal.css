@@ -51,6 +51,7 @@ body { font-family: Arial, "Malgun Gothic", system-ui, sans-serif; font-size: 16
 .city-home-art { display:flex; flex-direction:column; justify-content:space-between; padding:30px; background:var(--lime); border-left:2px solid var(--ink); min-width:0; }
 .city-home-art img { width:100%; height:auto; max-height:340px; object-fit:contain; }
 .city-home-search { margin-top:30px; }
+.city-search-active .city-home-search { margin-top:0; flex-direction:row; }
 .city-home-search input { min-width:0; }
 .city-home-results, .city-nearby-results { min-width:0; }
 .city-nearby-filters { border-block:2px solid var(--ink); padding:24px 0; }

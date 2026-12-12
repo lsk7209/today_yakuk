@@ -130,18 +130,30 @@ export default function RootLayout({
         ) : null}
         {!staging && gaId ? (
           <>
+            {/* Only the local command queue must precede hydration. */}
+            <Script id="google-analytics-init" strategy="beforeInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                {
+                  let referrerOrigin = '';
+                  try {
+                    const referrerUrl = new URL(document.referrer);
+                    if (['https:', 'http:'].includes(referrerUrl.protocol)) referrerOrigin = referrerUrl.origin;
+                  } catch {}
+                  window.gtag('config', ${JSON.stringify(gaId).replace(/</g, "\\u003c")}, {
+                    send_page_view: false,
+                    page_location: window.location.origin + window.location.pathname,
+                    page_referrer: referrerOrigin
+                  });
+                }
+              `}
+            </Script>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
               strategy="afterInteractive"
             />
-            <Script id="google-analytics-init" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${gaId}', {send_page_view: false, page_location: window.location.origin + window.location.pathname, page_referrer: document.referrer ? new URL(document.referrer).origin : ''});
-              `}
-            </Script>
           </>
         ) : null}
         {/* WebSite identity schema. SearchAction is intentionally omitted because this site has no matching server-side search URL. */}

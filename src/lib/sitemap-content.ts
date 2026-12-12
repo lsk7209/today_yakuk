@@ -1,3 +1,4 @@
+import { STATIC_BLOG_SLUGS, hasPostSlug, publishedPostPath } from "@/lib/blog-routes";
 import type { MetadataRoute } from "next";
 import { getPublishedContentSitemapChunk } from "@/lib/data/content";
 import {
@@ -31,27 +32,6 @@ const REGION_PAGES = [
   "경북",
   "경남",
   "제주",
-];
-
-const STATIC_BLOG_SLUGS = [
-  "holiday-pharmacy-open-check",
-  "pharmacy-visit-checklist-3",
-  "prescription-holiday-guide",
-  "night-pharmacy-3steps",
-  "kids-fever-medicine-comparison",
-  "pharmacy-faq-top10",
-  "hypertension-diabetes-holiday-tips",
-  "lost-prescription-action-guide",
-  "prescription-prep-tips",
-  "digestion-hangover-pharmacy-guide",
-  "pregnancy-pharmacy-guide",
-  "skin-trouble-first-aid-kit",
-  "summer-first-aid-kit",
-  "omega3-selection-guide",
-  "probiotics-selection-guide",
-  "vitamin-d-deficiency-guide",
-  "lutein-astaxanthin-guide",
-  "magnesium-deficiency-guide",
 ];
 
 export async function getSitemapEntries(id: string): Promise<MetadataRoute.Sitemap> {
@@ -133,12 +113,14 @@ export async function getSitemapEntries(id: string): Promise<MetadataRoute.Sitem
   }
 
   const items = await getPublishedContentSitemapChunk(offset, SITEMAP_CHUNK_SIZE);
-  return items.map((item) => ({
-    url: `${siteUrl}/blog/${item.slug}`,
-    lastModified: latestSignificantDate(item.updated_at || item.published_at),
-    changeFrequency: "weekly" as const,
-    priority: 0.9,
-  }));
+  return items
+    .filter(hasPostSlug)
+    .map((item) => ({
+      url: `${siteUrl}${publishedPostPath(item.slug)}`,
+      lastModified: latestSignificantDate(item.updated_at || item.published_at),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    }));
 }
 
 function latestSignificantDate(value?: string | null): Date | undefined {

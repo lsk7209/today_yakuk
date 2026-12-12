@@ -1,4 +1,6 @@
-import { Metadata } from "next";
+import { generatePostMetadata } from "@/lib/blog-metadata";
+import { publishedPostPath } from "@/lib/blog-routes";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedContentBySlug, listPublishedContent } from "@/lib/data/content";
 import {
@@ -40,59 +42,7 @@ function addHeadingIds(html: string): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPublishedContentBySlug(slug);
-
-  if (!post || Array.isArray(post)) {
-    return {
-      title: "페이지를 찾을 수 없습니다",
-    };
-  }
-
-  // 로컬 featured 이미지 확인 (절대 경로 URL이 필요하므로 도메인 붙임)
-  const featuredImagePath = getBlogFeaturedImage(
-    post.slug,
-    post.title,
-    post.image_url,
-  );
-  const absoluteFeaturedImage = featuredImagePath.startsWith("http")
-    ? featuredImagePath
-    : `${siteUrl}${featuredImagePath}`;
-
-  const ogImages = [];
-  if (absoluteFeaturedImage) {
-    ogImages.push({
-      url: absoluteFeaturedImage,
-      width: 1200,
-      height: 630,
-      alt: post.title,
-    });
-  }
-
-  const description =
-    post.ai_summary && post.ai_summary.length > 160
-      ? post.ai_summary.substring(0, 157) + "..."
-      : post.ai_summary || "약국오늘 블로그에서 건강 정보를 확인하세요.";
-
-  return {
-    title: post.title,
-    description,
-    alternates: {
-      canonical: `/blog/${slug}`,
-    },
-    openGraph: {
-      title: post.title,
-      description,
-      type: "article",
-      images: ogImages,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description,
-      images: [absoluteFeaturedImage],
-    },
-  };
+  return generatePostMetadata((await params).slug);
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -131,7 +81,7 @@ export default async function BlogPostPage({ params }: Props) {
   const articleSchema = buildArticleSchema({
     headline: post.title,
     description: post.ai_summary || "",
-    url: `${siteUrl}/blog/${slug}`,
+    url: `${siteUrl}${publishedPostPath(post.slug)}`,
     datePublished: post.published_at || post.publish_at || post.updated_at,
     dateModified: post.updated_at || post.published_at || post.publish_at,
     authorName: "약국오늘",
@@ -159,7 +109,7 @@ export default async function BlogPostPage({ params }: Props) {
         "@type": "ListItem",
         position: 3,
         name: post.title,
-        item: `${siteUrl}/blog/${slug}`,
+        item: `${siteUrl}${publishedPostPath(post.slug)}`,
       },
     ],
   };

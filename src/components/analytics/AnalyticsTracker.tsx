@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   normalizeAnalyticsReferrer,
+  trackPageView,
   trackAnalyticsEvent,
 } from "@/lib/client-analytics";
 import { useMigrationStaging } from "@/components/staging/StagingProvider";
@@ -11,17 +12,13 @@ import { useMigrationStaging } from "@/components/staging/StagingProvider";
 export default function AnalyticsTracker() {
   const pathname = usePathname();
   const staging = useMigrationStaging();
-  const lastDetailPath = useRef<string | null>(null);
+  const lastTrackedPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pathname || staging) return;
+    if (!pathname || staging || lastTrackedPath.current === pathname) return;
+    lastTrackedPath.current = pathname;
     if (process.env.NODE_ENV === "production") {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "page_view", {
-          page_location: window.location.origin + pathname,
-          page_referrer: document.referrer ? new URL(document.referrer).origin : "",
-        });
-      }
+      trackPageView(pathname, document.referrer);
       fetch("/api/analytics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -31,9 +28,6 @@ export default function AnalyticsTracker() {
         }),
       }).catch(() => {});
     }
-
-    if (lastDetailPath.current === pathname) return;
-    lastDetailPath.current = pathname;
 
     if (pathname.startsWith("/pharmacy/")) {
       const context = document.querySelector<HTMLElement>("[data-pharmacy-id]");

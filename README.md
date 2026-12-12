@@ -34,6 +34,14 @@ npm run build
 npx playwright test --reporter=line
 ```
 
+## 동기화 최신성 조회
+
+`npm run check:sync-freshness`는 수집을 실행하지 않고 `public_data_sync_runs`에서 원천별로 공개 검증까지 통과한 마지막 성공 기록을 읽습니다. 원격 Turso에는 URL과 토큰이 모두 필요합니다. 기존 SQLite 파일을 조회할 때는 `TURSO_DATABASE_URL`에 `file:/절대경로/todaypharm.sqlite`를 지정하면 토큰 없이 실행할 수 있습니다.
+
+- `finished_at`은 UTC 기준입니다. `db_count_before`와 `db_count_after`는 실행 전후 행 수입니다. `inserted_count`는 행 수의 양수 증가분만 기록하므로 기존 행 수정 건수는 알 수 없습니다. `null`은 미기록입니다.
+- 약국 36시간, 건기식·의약품 9일을 초과하면 `delayed`, 검증된 성공 이력이 없으면 `missing`으로 표시합니다. 두 상태는 기존 워치독용 `stale_sources`에 포함됩니다. 재수집 전에는 대상 DB와 다른 스케줄의 실행 여부를 확인하세요.
+- 선택된 기록의 시각이 잘못됐거나 미래라면 `invalid`로 표시하고 워치독 출력을 쓰지 않고 실패합니다. DB 경로와 서버 시계를 점검하세요.
+
 ## 데이터 작업
 
 데이터 작업은 운영 DB를 변경할 수 있으므로 자격증명과 실행 범위를 먼저 확인해야 합니다.

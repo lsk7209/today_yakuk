@@ -1,4 +1,4 @@
-"use server";
+import { generatePostMetadata } from "@/lib/blog-metadata";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,9 +9,12 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+export async function generateMetadata({ params }: Props) {
+  return generatePostMetadata((await params).slug);
+}
+
 export default async function HubPage({ params }: Props) {
-  const { slug: rawSlug } = await params;
-  const slug = decodeURIComponent(rawSlug);
+  const { slug } = await params;
   const content = await getPublishedContentBySlug(slug);
   if (!content) return notFound();
 

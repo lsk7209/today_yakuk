@@ -34,13 +34,28 @@ export async function GET(request: Request) {
     if (!process.env.TURSO_DATABASE_URL?.trim() || !process.env.TURSO_AUTH_TOKEN?.trim()) return NextResponse.json({ message: "검색 서비스를 일시적으로 사용할 수 없습니다." }, { status: 503 });
 
     try {
+      // instr treats % and _ literally. Keep ASCII case-insensitive matching.
       const result = await db.execute({
-        sql: "SELECT * FROM pharmacies WHERE name LIKE ? OR address LIKE ? LIMIT ?",
-        args: [`%${q}%`, `%${q}%`, limit],
+        sql: `SELECT hpid, name, address, tel, operating_hours
+              FROM pharmacies
+              WHERE instr(lower(name), lower(?)) > 0 OR instr(lower(address), lower(?)) > 0
+              ORDER BY CASE
+                WHEN name = ? COLLATE NOCASE THEN 0
+                WHEN instr(lower(name), lower(?)) = 1 THEN 1
+                WHEN instr(lower(name), lower(?)) > 0 THEN 2
+                ELSE 3
+              END, name COLLATE NOCASE, address, hpid
+              LIMIT ?`,
+        args: [q, q, q, q, q, limit + 1],
       });
+      const items = result.rows.slice(0, limit).map(p => ({
+        ...p,
+        operating_hours: parseJson(p.operating_hours, null),
+      }));
       return NextResponse.json({
-        items: result.rows.map((p) => ({ ...p, operating_hours: parseJson(p.operating_hours, null), distanceKm: undefined })),
-        total: result.rows.length,
+        items,
+        total: items.length,
+        hasMore: result.rows.length > limit,
       });
     } catch {
       return NextResponse.json({ message: "검색 중 오류가 발생했습니다." }, { status: 500 });
@@ -103,6 +118,7 @@ export async function GET(request: Request) {
         distanceKm: w.distance,
       })),
       total: page.length,
+      hasMore: filtered.length > limit,
       // True when the 400-row candidate cap may have excluded further
       // in-radius pharmacies from consideration (open-filter accuracy is
       // bounded by the same candidate window as the unfiltered search).

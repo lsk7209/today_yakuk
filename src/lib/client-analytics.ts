@@ -90,6 +90,23 @@ export function buildAnalyticsPayload(
   return { eventName, params: safeParams };
 }
 
+export function trackPageView(pathname: string, referrer: string) {
+  if (typeof window === "undefined" || process.env.NEXT_PUBLIC_MIGRATION_STAGING === "1") return;
+  let referrerOrigin = "";
+  if (referrer) {
+    try {
+      const url = new URL(referrer);
+      if (url.protocol === "http:" || url.protocol === "https:") referrerOrigin = url.origin;
+    } catch {
+      // A malformed referrer must not prevent the page view or first-party logging.
+    }
+  }
+  window.gtag?.("event", "page_view", {
+    page_location: window.location.origin + normalizeAnalyticsPage(pathname),
+    page_referrer: referrerOrigin,
+  });
+}
+
 export function trackAnalyticsEvent(
   eventName: AnalyticsEventName,
   params: Record<string, AnalyticsParam | null | undefined>,

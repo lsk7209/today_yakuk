@@ -1,3 +1,4 @@
+import { hasPostSlug, publishedPostPath } from "@/lib/blog-routes";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -15,7 +16,8 @@ interface RelatedPostsProps {
 }
 
 export default function RelatedPosts({ posts }: RelatedPostsProps) {
-    if (!posts || posts.length === 0) return null;
+    const linkedPosts = posts.filter(hasPostSlug);
+    if (linkedPosts.length === 0) return null;
 
     return (
         <section className="mt-12 pt-8 border-t border-slate-100">
@@ -23,10 +25,10 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
                 📚 관련 글
             </h2>
             <div className="grid gap-4 md:grid-cols-2">
-                {posts.map((post) => (
+                {linkedPosts.map((post) => (
                     <Link
                         key={post.slug}
-                        href={`/blog/${post.slug}`}
+                        href={publishedPostPath(post.slug)}
                         className="group block overflow-hidden bg-slate-50 hover:bg-brand-50 border border-slate-100 hover:border-brand-200 rounded-2xl transition-all"
                     >
                         {/* 썸네일 이미지 영역 */}

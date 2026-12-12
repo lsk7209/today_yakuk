@@ -1,3 +1,4 @@
+import { hasPostSlug, publishedPostPath } from "@/lib/blog-routes";
 import { connection, NextResponse } from "next/server";
 import { listPublishedContentStrict } from "@/lib/data/content";
 import { getSiteUrl } from "@/lib/site-url";
@@ -38,7 +39,7 @@ export async function GET() {
   if (!process.env.TURSO_DATABASE_URL) await connection();
   let items;
   try {
-    items = await listPublishedContentStrict(30);
+    items = (await listPublishedContentStrict(30)).filter(hasPostSlug);
   } catch {
     return new NextResponse("Feed temporarily unavailable", {
       status: 503,
@@ -66,7 +67,7 @@ export async function GET() {
   }).join("");
 
   const dynamicItems = items.map((item) => {
-    const link = `${SITE_URL}/blog/${item.slug}`;
+    const link = `${SITE_URL}${publishedPostPath(item.slug)}`;
     const pubDate = new Date(item.published_at || item.publish_at).toUTCString();
     const description = item.ai_summary || (item.content_html ? stripHtml(item.content_html).slice(0, 400) : item.title);
     return `
