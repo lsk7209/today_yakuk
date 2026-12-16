@@ -4,7 +4,13 @@ export type AnalyticsEventName =
   | "pharmacy_detail_view"
   | "pharmacy_contact_intent"
   | "pharmacy_directions_intent"
-  | "content_to_nearby_click";
+  | "content_to_nearby_click"
+  | "guide_affiliate_view_powerbank"
+  | "guide_affiliate_view_shopping_bag"
+  | "guide_affiliate_view_pouch"
+  | "guide_affiliate_click_powerbank"
+  | "guide_affiliate_click_shopping_bag"
+  | "guide_affiliate_click_pouch";
 
 type AnalyticsParam = string | number | boolean;
 
@@ -31,6 +37,12 @@ const EVENT_PARAM_ALLOWLIST: Record<AnalyticsEventName, readonly string[]> = {
     "map_provider",
   ],
   content_to_nearby_click: ["source_surface", "cta_placement"],
+  guide_affiliate_view_powerbank: [],
+  guide_affiliate_view_shopping_bag: [],
+  guide_affiliate_view_pouch: [],
+  guide_affiliate_click_powerbank: [],
+  guide_affiliate_click_shopping_bag: [],
+  guide_affiliate_click_pouch: [],
 };
 
 declare global {
