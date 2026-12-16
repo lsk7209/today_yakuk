@@ -5,6 +5,8 @@ import { JsonLd, buildItemListSchema } from "@/components/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 import PageHeading from "@/components/city-signal/page-heading";
 
+import GuideAffiliateOffer from "./GuideAffiliateOffer";
+
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
@@ -197,6 +199,7 @@ export default function GuideIndexPage() {
             ))}
           </div>
         </section>
+        <GuideAffiliateOffer />
       </div>
     </div>
   );
