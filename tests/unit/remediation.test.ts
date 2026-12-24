@@ -1729,6 +1729,16 @@ async function main() {
     assert.equal(custom.args[0], "항산화_100%");
     assert.equal(custom.args[1], "%항산화\\_100\\%%");
   });
+
+  await run("root layout leaves twitter card text to each page's Open Graph tags", () => {
+    const layout = fs.readFileSync(path.join(process.cwd(), "src/app/(public)/layout.tsx"), "utf8");
+    const twitterBlock = layout.match(/twitter:\s*\{([\s\S]*?)\}/);
+    assert.ok(twitterBlock, "root twitter metadata block missing");
+    assert.ok(twitterBlock[1].includes("summary_large_image"));
+    for (const key of ["title", "description", "images"]) {
+      assert.ok(!new RegExp(`\\b${key}\\s*:`).test(twitterBlock[1]), `root twitter.${key} would override every page's card`);
+    }
+  });
 }
 
 main().catch((error) => {
