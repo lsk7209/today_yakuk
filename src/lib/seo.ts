@@ -148,3 +148,19 @@ export function buildArticleJsonLd(params: {
   };
 }
 
+
+/**
+ * Shortens a meta description without cutting a word, time or phone number
+ * in half (for example "월 21:00 - 2..."). Cuts at the last space before the
+ * limit and appends an ellipsis; text already within the limit is returned
+ * with whitespace collapsed.
+ */
+export function truncateMetaDescription(input: string, maxLength = 155): string {
+  const text = input.replace(/\s+/g, " ").trim();
+  if (text.length <= maxLength) return text;
+  const room = maxLength - 1;
+  const head = text.slice(0, room + 1);
+  const lastSpace = head.lastIndexOf(" ");
+  const cut = lastSpace >= Math.floor(room * 0.6) ? head.slice(0, lastSpace) : text.slice(0, room);
+  return `${cut.replace(/[\s,·:;\-–—(]+$/u, "")}…`;
+}
