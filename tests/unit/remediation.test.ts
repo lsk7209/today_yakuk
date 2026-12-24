@@ -1516,6 +1516,19 @@ async function main() {
     }
     assert.equal((visible.match(/<h1\b/g) || []).length, 1);
     assert.equal(guide.metadata.alternates.canonical, "/guide/night-weekend");
+
+    const radiusGuide = renderSource("src/app/(public)/guide/radius-selection/page.tsx");
+    const radiusVisible = radiusGuide.html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    for (const radius of [3, 5, 10]) {
+      assert.ok(radiusVisible.includes(`${radius}km`), `Radius guide omits offered radius: ${radius}km`);
+    }
+    for (const unsupported of ["2km", "2/3/5/10", "2~3km", "종료 예정 시각 필터", "종료 30분 이내"]) {
+      assert.ok(!radiusGuide.html.includes(unsupported), `Radius guide describes a nonexistent control: ${unsupported}`);
+    }
+    assert.ok(radiusVisible.includes("기본 3km"));
+    assert.ok(radiusVisible.includes("종료 임박순"));
+    assert.equal((radiusVisible.match(/<h1\b/g) || []).length, 1);
+    assert.equal(radiusGuide.metadata.alternates.canonical, "/guide/radius-selection");
   });
 
   await run("automation workflows include catch-up, verification, and indexing retries", () => {
@@ -1734,6 +1747,20 @@ async function main() {
     assert.equal(truncateMetaDescription(noSpaces).length, 155);
   });
 
+  await run("distance labels use metres below 1km instead of 0.0km", async () => {
+    const { formatDistanceKm } = await import("@/lib/geo-distance");
+    assert.equal(formatDistanceKm(0), "50m 이내");
+    assert.equal(formatDistanceKm(0.03), "50m 이내");
+    assert.equal(formatDistanceKm(0.054), "50m");
+    assert.equal(formatDistanceKm(0.456), "460m");
+    assert.equal(formatDistanceKm(0.999), "1.0km");
+    assert.equal(formatDistanceKm(0.994), "990m");
+    assert.equal(formatDistanceKm(1), "1.0km");
+    assert.equal(formatDistanceKm(2.345), "2.3km");
+    assert.equal(formatDistanceKm(undefined), "");
+    assert.equal(formatDistanceKm(Number.NaN), "");
+  });
+
   await run("buildCategoryFilter generates safe parameterized fallback for custom tags", async () => {
     const { buildCategoryFilter } = await import("@/lib/wiki-category");
     const custom = buildCategoryFilter("항산화_100%");
@@ -1743,6 +1770,16 @@ async function main() {
     // Escaped % and _ in LIKE argument
     assert.equal(custom.args[0], "항산화_100%");
     assert.equal(custom.args[1], "%항산화\\_100\\%%");
+  });
+
+  await run("root layout leaves twitter card text to each page's Open Graph tags", () => {
+    const layout = fs.readFileSync(path.join(process.cwd(), "src/app/(public)/layout.tsx"), "utf8");
+    const twitterBlock = layout.match(/twitter:\s*\{([\s\S]*?)\}/);
+    assert.ok(twitterBlock, "root twitter metadata block missing");
+    assert.ok(twitterBlock[1].includes("summary_large_image"));
+    for (const key of ["title", "description", "images"]) {
+      assert.ok(!new RegExp(`\\b${key}\\s*:`).test(twitterBlock[1]), `root twitter.${key} would override every page's card`);
+    }
   });
 }
 
