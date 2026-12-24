@@ -1719,6 +1719,21 @@ async function main() {
     }
   });
 
+  await run("meta descriptions are shortened at a word boundary", async () => {
+    const { truncateMetaDescription } = await import("@/lib/seo");
+    const short = "월성사랑약국  등록 영업시간 안내";
+    assert.equal(truncateMetaDescription(short), "월성사랑약국 등록 영업시간 안내");
+    const long = "월성사랑약국(달서구 월성동) 등록 영업시간과 전화·주소를 확인하는 약국 방문 안내입니다. 요일별 시간표와 정보 한계를 확인하고 전화 후 출발하세요. 월성사랑약국은 대구광역시 달서구에 위치한 약국입니다. 등록된 정규 운영 일정은 월 21:00 - 24:00, 화 21:00 - 24:00, 수 21:00 - 24:00 입니다. 방문 전에 전화로 영업 여부를 확인하세요.";
+    const result = truncateMetaDescription(long);
+    assert.ok(result.length <= 155, `too long: ${result.length}`);
+    assert.ok(result.endsWith("…"));
+    const body = result.slice(0, -1);
+    assert.ok(long.startsWith(body), "must be a prefix of the source text");
+    assert.ok(long[body.length] === " " || long[body.length] === undefined, `cut inside a word: ${body.slice(-12)}`);
+    const noSpaces = "가".repeat(200);
+    assert.equal(truncateMetaDescription(noSpaces).length, 155);
+  });
+
   await run("buildCategoryFilter generates safe parameterized fallback for custom tags", async () => {
     const { buildCategoryFilter } = await import("@/lib/wiki-category");
     const custom = buildCategoryFilter("항산화_100%");

@@ -30,7 +30,7 @@ import {
   PharmacyCategoryIllustration,
   ReportSectionSvgIcon,
 } from "@/components/pharmacy-svg-illustrations";
-import { buildPharmacyJsonLd } from "@/lib/seo";
+import { buildPharmacyJsonLd, truncateMetaDescription } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 import {
   findNearbyWithinKm,
@@ -64,11 +64,6 @@ const WEEKDAY_RULE: HighlightRule = {
   className: "text-brand-700 font-bold",
 };
 
-function naverDescription(input: string): string {
-  const s = input.replace(/\s+/g, " ").trim();
-  if (s.length <= 155) return s;
-  return `${s.slice(0, 152)}...`;
-}
 
 function extractDong(address?: string | null): string | null {
   if (!address) return null;
@@ -101,7 +96,7 @@ function buildPharmacyMetaDescription(pharmacy: Pharmacy, fallback: string): str
   const composed = `${first}${second}`.trim();
 
   const merged = composed.length >= 120 ? composed : `${composed} ${fallback}`.trim();
-  return naverDescription(merged);
+  return truncateMetaDescription(merged);
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
