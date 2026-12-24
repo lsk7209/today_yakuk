@@ -1516,6 +1516,19 @@ async function main() {
     }
     assert.equal((visible.match(/<h1\b/g) || []).length, 1);
     assert.equal(guide.metadata.alternates.canonical, "/guide/night-weekend");
+
+    const radiusGuide = renderSource("src/app/(public)/guide/radius-selection/page.tsx");
+    const radiusVisible = radiusGuide.html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    for (const radius of [3, 5, 10]) {
+      assert.ok(radiusVisible.includes(`${radius}km`), `Radius guide omits offered radius: ${radius}km`);
+    }
+    for (const unsupported of ["2km", "2/3/5/10", "2~3km", "종료 예정 시각 필터", "종료 30분 이내"]) {
+      assert.ok(!radiusGuide.html.includes(unsupported), `Radius guide describes a nonexistent control: ${unsupported}`);
+    }
+    assert.ok(radiusVisible.includes("기본 3km"));
+    assert.ok(radiusVisible.includes("종료 임박순"));
+    assert.equal((radiusVisible.match(/<h1\b/g) || []).length, 1);
+    assert.equal(radiusGuide.metadata.alternates.canonical, "/guide/radius-selection");
   });
 
   await run("automation workflows include catch-up, verification, and indexing retries", () => {

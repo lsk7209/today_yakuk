@@ -37,7 +37,7 @@ const guides = [
     tags: ["전화", "길찾기", "반경검색"],
   },
   {
-    title: "반경 2/3/5/10km 선택 기준과 활용법",
+    title: "반경 3/5/10km 선택 기준과 활용법",
     description: "심야·공휴일 상황별로 반경을 조정하고 거리순 정렬을 쓰는 기준을 설명합니다.",
     slug: "radius-selection",
     tags: ["반경", "거리순"],
