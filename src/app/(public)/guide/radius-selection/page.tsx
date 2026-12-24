@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { buildArticleJsonLd } from "@/lib/seo";
 
-const metaTitle = "반경 2/3/5/10km 선택 기준과 활용법";
+const metaTitle = "반경 3/5/10km 선택 기준과 활용법";
 const metaDescription =
   "심야·공휴일 상황별로 반경을 조정하고 거리순 정렬을 활용해 빠르게 약국을 찾는 기준을 안내합니다.";
 
@@ -19,16 +19,16 @@ export const metadata: Metadata = {
 };
 
 const tips = [
-  "기본 2km에서 시작 → 결과 부족 시 3km, 5km 순으로 확장",
-  "심야/공휴일에는 3~5km까지 넓혀 대체 약국 확보",
-  "거리순 정렬 + 종료 임박 확인을 병행",
+  "기본 3km에서 시작 → 결과 부족 시 5km, 10km 순으로 확장",
+  "심야/공휴일에는 5km까지 넓혀 대체 약국 확보",
+  "거리순 정렬과 종료 임박순 정렬을 번갈아 확인",
   "전화로 영업/재고 확인 후 길찾기로 도착 시각 검증",
 ];
 
 const faqs = [
   {
     q: "반경은 언제 넓히면 좋나요?",
-    a: "2km에서 결과가 없거나 심야·공휴일처럼 영업 약국이 적을 때 3~5km로 확장하세요.",
+    a: "기본 3km에서 결과가 없거나 심야·공휴일처럼 영업 약국이 적을 때 5km, 필요하면 10km로 확장하세요.",
   },
   {
     q: "거리순 정렬은 언제 사용하나요?",
@@ -95,7 +95,7 @@ export default function GuideRadiusSelectionPage() {
       <header className="space-y-3">
         <p className="text-sm font-semibold text-brand-700">가이드 · 반경/거리</p>
         <p className="city-eyebrow">FIELD GUIDE / PHARMACY</p>
-        <h1 className="text-3xl font-bold leading-tight">반경 2/3/5/10km 선택 기준과 활용법</h1>
+        <h1 className="text-3xl font-bold leading-tight">{metaTitle}</h1>
         <p className="text-base text-[var(--muted)] leading-relaxed">{metaDescription}</p>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -156,20 +156,20 @@ export default function GuideRadiusSelectionPage() {
         <h2 className="text-xl font-semibold">반경 선택 기준</h2>
         <div className="space-y-3">
           <div className="city-card border border-[var(--border)] bg-white p-6 space-y-2">
-            <h3 className="text-lg font-semibold">2~3km: 기본 탐색</h3>
+            <h3 className="text-lg font-semibold">3km: 기본 탐색</h3>
             <p className="text-[var(--muted)] leading-relaxed">
-              일반적인 심야·주말 상황에서는 2~3km로 시작해 가장 가까운 약국을 확인하세요.
-              도보 기준 20~35분 이내 거리로, 대도시 주거 지역이라면 이 범위에서 1~3곳 이상이 검색되는 경우가 많습니다.
-              2km 반경에서 결과가 바로 나오면 불필요하게 넓히지 말고 거리순 정렬로 최단 경로를 확인하는 것이 효율적입니다.
-              주택가·아파트 밀집 지역일수록 2km 안에 당번 약국이 포함될 확률이 높으므로 첫 번째 선택지로 권장합니다.
+              내 주변 찾기 화면은 3km 반경으로 시작합니다. 일반적인 심야·주말 상황에서는 이 기본값으로 가장 가까운 약국을 먼저 확인하세요.
+              대도시 주거 지역이라면 이 범위에서 1~3곳 이상이 검색되는 경우가 많습니다.
+              3km 반경에서 결과가 바로 나오면 불필요하게 넓히지 말고 거리순 정렬로 가까운 곳부터 확인하는 것이 효율적입니다.
+              주택가·아파트 밀집 지역일수록 3km 안에 영업 약국이 포함될 가능성이 높으므로 첫 번째 선택지로 권장합니다.
             </p>
           </div>
           <div className="city-card border border-[var(--border)] bg-white p-6 space-y-2">
             <h3 className="text-lg font-semibold">5km: 결과 부족 시 확장</h3>
             <p className="text-[var(--muted)] leading-relaxed">
-              2~3km에서 결과가 없거나 공휴일·심야처럼 영업 약국이 평소보다 훨씬 적을 때 5km까지 넓혀 대체 약국을 확보하세요.
+              3km에서 결과가 없거나 공휴일·심야처럼 영업 약국이 평소보다 훨씬 적을 때 5km까지 넓혀 대체 약국을 확보하세요.
               자전거나 차량 이동이 가능하다면 5km는 이동 시간 15~20분 내외로 현실적인 선택지가 됩니다.
-              5km 반경에서는 결과가 갑자기 많아질 수 있으므로 종료 예정 시각 필터와 거리순 정렬을 함께 사용해 우선순위를 정하세요.
+              5km 반경에서는 결과가 갑자기 많아질 수 있으므로 종료 임박순 정렬과 거리순 정렬을 번갈아 보며 우선순위를 정하세요.
               명절 연휴에는 지자체별로 당번 약국이 1~2곳만 지정되는 경우도 있어, 5km 안에서 가장 영업 시간이 많이 남은 곳을 목표로 잡는 것이 안전합니다.
             </p>
           </div>
@@ -183,12 +183,12 @@ export default function GuideRadiusSelectionPage() {
             </p>
           </div>
           <div className="city-card border border-[var(--border)] bg-white p-6 space-y-2">
-            <h3 className="text-lg font-semibold">거리순 + 종료 임박</h3>
+            <h3 className="text-lg font-semibold">거리순 + 종료 임박순</h3>
             <p className="text-[var(--muted)] leading-relaxed">
-              거리순 정렬을 켜고 종료 예정 시간을 함께 확인하면, 가까우면서 아직 영업 시간이 충분히 남은 약국을 우선 방문할 수 있습니다.
+              거리순으로 후보를 본 뒤 종료 임박순으로 바꿔 종료 예정 시간을 함께 확인하면, 가까우면서 아직 영업 시간이 충분히 남은 약국을 우선 방문할 수 있습니다.
               예를 들어 800m 거리의 약국이 15분 후 종료 예정이고 1.5km 약국이 1시간 이상 남아 있다면, 이동 시간과 재고 확인 여유를 감안해 후자를 선택하는 것이 헛걸음을 줄입니다.
               거리순은 직선 거리 기준이므로 실제 도로 이동 경로와 차이가 날 수 있어 길찾기 앱으로 예상 도착 시각을 한 번 더 확인하는 것을 권장합니다.
-              종료 30분 이내 표시가 뜨는 약국은 이동 중 닫힐 위험이 있으니 전화 확인을 먼저 하세요.
+              ‘곧 종료’ 표시(등록 종료 시각까지 1시간 이내)가 뜨는 약국은 이동 중 닫힐 위험이 있으니 전화 확인을 먼저 하세요.
             </p>
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function GuideRadiusSelectionPage() {
               <h3 className="text-base font-bold text-gray-900">밤 11시, 해열제가 떨어졌을 때</h3>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">
-              아이 열이 갑자기 오르는 상황에서 약국 앱을 열고 반경 2km로 검색했더니 1곳이 표시됐습니다. 거리순 정렬로 확인하니 직선 900m, 종료까지 40분 남아 있었습니다. 전화로 해열제 재고를 확인한 뒤 길찾기로 도보 12분 경로를 확인하고 출발해 여유 있게 방문할 수 있었습니다.
+              아이 열이 갑자기 오르는 상황에서 내 주변 찾기를 기본 3km 반경으로 검색했더니 1곳이 표시됐습니다. 거리순 정렬로 확인하니 직선 900m, 종료까지 40분 남아 있었습니다. 전화로 해열제 재고를 확인한 뒤 길찾기로 도보 12분 경로를 확인하고 출발해 여유 있게 방문할 수 있었습니다.
             </p>
           </div>
           <div className="city-card border bg-white p-5 space-y-2">
@@ -212,7 +212,7 @@ export default function GuideRadiusSelectionPage() {
               <h3 className="text-base font-bold text-gray-900">추석 연휴 낮, 당번 약국 찾기</h3>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">
-              연휴 3일차 낮 2시, 2km 반경에서 결과가 0건이었습니다. 5km로 넓히자 당번 약국 2곳이 나타났고, 더 먼 쪽이 영업 종료까지 3시간 남아 있었습니다. 차량으로 이동하기 전 전화로 영업 중임을 확인하고 출발해 예상한 시간 안에 도착했습니다.
+              연휴 3일차 낮 2시, 기본 3km 반경에서 결과가 0건이었습니다. 5km로 넓히자 당번 약국 2곳이 나타났고, 더 먼 쪽이 영업 종료까지 3시간 남아 있었습니다. 차량으로 이동하기 전 전화로 영업 중임을 확인하고 출발해 예상한 시간 안에 도착했습니다.
             </p>
           </div>
           <div className="city-card border bg-white p-5 space-y-2">
@@ -221,7 +221,7 @@ export default function GuideRadiusSelectionPage() {
               <h3 className="text-base font-bold text-gray-900">새벽 2시, 지방 소도시에서 긴급 약 구매</h3>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">
-              출장 중 새벽에 위장약이 필요해 2km, 5km 순서로 검색했지만 결과가 없었습니다. 10km로 넓히자 차량으로 18분 거리의 24시간 약국 1곳이 확인됐습니다. 대중교통이 끊긴 시간이라 택시를 미리 불러두고 전화로 영업 상태를 확인한 뒤 이동해 약을 구매할 수 있었습니다.
+              출장 중 새벽에 위장약이 필요해 3km, 5km 순서로 검색했지만 결과가 없었습니다. 10km로 넓히자 차량으로 18분 거리의 24시간 약국 1곳이 확인됐습니다. 대중교통이 끊긴 시간이라 택시를 미리 불러두고 전화로 영업 상태를 확인한 뒤 이동해 약을 구매할 수 있었습니다.
             </p>
           </div>
         </div>
