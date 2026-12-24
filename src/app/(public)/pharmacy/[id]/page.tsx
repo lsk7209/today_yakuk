@@ -38,7 +38,7 @@ import {
   getPharmaciesByRegion,
   getCanonicalProvinceSlug,
 } from "@/lib/data/pharmacies";
-import { distanceKm } from "@/lib/geo-distance";
+import { distanceKm, formatDistanceKm } from "@/lib/geo-distance";
 import { buildAiLessDetailTemplate } from "@/lib/pharmacy-detail-template";
 import { buildPharmacyIntelligenceReport } from "@/lib/pharmacy-intelligence";
 import { getMapSearchAddress } from "@/lib/map";
@@ -750,12 +750,9 @@ async function Content({
           {nearby.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               {nearby.slice(0, 3).map((p) => {
-                const dist = distanceKm(
-                  pharmacy.latitude,
-                  pharmacy.longitude,
-                  p.latitude,
-                  p.longitude,
-                ).toFixed(1);
+                const dist = formatDistanceKm(
+                  distanceKm(pharmacy.latitude, pharmacy.longitude, p.latitude, p.longitude),
+                );
                 return (
                   <Link
                     key={p.hpid}
@@ -768,7 +765,7 @@ async function Content({
                           {p.name}
                         </span>
                         <span className="shrink-0 text-xs font-black text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200">
-                          {dist}km
+                          {dist}
                         </span>
                       </div>
                       <p className="text-xs text-gray-600 mt-1.5 line-clamp-2">{p.address}</p>
