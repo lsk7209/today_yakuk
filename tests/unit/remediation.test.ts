@@ -1719,6 +1719,20 @@ async function main() {
     }
   });
 
+  await run("distance labels use metres below 1km instead of 0.0km", async () => {
+    const { formatDistanceKm } = await import("@/lib/geo-distance");
+    assert.equal(formatDistanceKm(0), "50m 이내");
+    assert.equal(formatDistanceKm(0.03), "50m 이내");
+    assert.equal(formatDistanceKm(0.054), "50m");
+    assert.equal(formatDistanceKm(0.456), "460m");
+    assert.equal(formatDistanceKm(0.999), "1.0km");
+    assert.equal(formatDistanceKm(0.994), "990m");
+    assert.equal(formatDistanceKm(1), "1.0km");
+    assert.equal(formatDistanceKm(2.345), "2.3km");
+    assert.equal(formatDistanceKm(undefined), "");
+    assert.equal(formatDistanceKm(Number.NaN), "");
+  });
+
   await run("buildCategoryFilter generates safe parameterized fallback for custom tags", async () => {
     const { buildCategoryFilter } = await import("@/lib/wiki-category");
     const custom = buildCategoryFilter("항산화_100%");

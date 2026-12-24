@@ -23,3 +23,16 @@ export function distanceKm(
 export function longitudeDegreeScale(latitude: number) {
   return Math.cos((latitude * Math.PI) / 180);
 }
+
+/**
+ * Human-readable straight-line distance. Below 1km a "0.0km" label hides
+ * real differences (and reads like a data error), so short distances are
+ * shown in metres rounded to 10m, and anything under 50m as "50m 이내".
+ */
+export function formatDistanceKm(km: number | null | undefined): string {
+  if (km == null || !Number.isFinite(km) || km < 0) return "";
+  if (km < 0.05) return "50m 이내";
+  const metres = Math.round((km * 1000) / 10) * 10;
+  if (metres < 1000) return `${metres}m`;
+  return `${km.toFixed(1)}km`;
+}

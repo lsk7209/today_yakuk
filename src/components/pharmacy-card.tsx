@@ -5,6 +5,7 @@ import { Phone, MapPin, Clock } from "lucide-react";
 import { Pharmacy } from "@/types/pharmacy";
 import { formatHourRange, formatHHMM, getBadgeClass, getOperatingStatusAt, getSeoulDayKey, DAY_KEYS } from "@/lib/hours";
 import { hasValidPhone } from "@/lib/pharmacy-indexability";
+import { formatDistanceKm } from "@/lib/geo-distance";
 import { useEvaluationTime } from "./use-evaluation-time";
 
 export type PharmacyCardProps = {
@@ -71,7 +72,7 @@ export function PharmacyCard({
           </span>
           {distanceKm !== undefined ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--white)] px-2 py-1 border border-dashed border-[var(--border)]">
-              거리: {distanceKm.toFixed(1)} km
+              거리: {formatDistanceKm(distanceKm)}
             </span>
           ) : null}
           {callablePhone ? (
