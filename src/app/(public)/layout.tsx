@@ -79,11 +79,12 @@ export const metadata: Metadata = {
       },
     ],
   },
+  // Only the card type is set here. Pages define their own Open Graph title,
+  // description and image, and X falls back to those og:* tags. Setting
+  // twitter title/description/image at the root made every page share the
+  // home page's card text, because child metadata does not override them.
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE_PATH],
   },
   robots: {
     index: !isMigrationStaging(),
