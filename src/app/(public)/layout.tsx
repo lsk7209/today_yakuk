@@ -27,6 +27,7 @@ const isProductionRuntime = process.env.NODE_ENV === "production" && !isMigratio
 const adsenseId = isProductionRuntime ? getAdsenseClientId() : "";
 
 const geistSans = localFont({
+  preload: false,
   src: "../fonts/GeistVF.woff",
   variable: "--font-geist-sans",
   weight: "100 900",
